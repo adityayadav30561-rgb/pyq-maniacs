@@ -39,137 +39,180 @@ const Ctas = ({ light }: { light?: boolean }) => (
 
 /* ================================ HERO ================================ */
 
+function HeroStats() {
+  return (
+    <div className="wrap hstats-wrap">
+      <div className="hstats hero-in">
+        {STATS.map((s) => <div key={s.label}><b data-count={s.value}>{s.value}</b><span>{s.label}</span><small>{s.note}</small></div>)}
+      </div>
+    </div>
+  );
+}
+
+const HIT = (
+  <div className="hit">
+    <span className="hit-ico"><Icon name="target" size={22} /></span>
+    <span><b>10 / 10 direct hit</b><small>Paper 2 questions, CAPF AC 2026</small></span>
+  </div>
+);
+
+/** A: dark olive stage, parade photo as texture, the two real batch covers stacked. */
 function HeroA() {
   return (
-    <section className="heroA">
-      <img className="heroA-bg" src={img('photo/crpf-contingent.jpg')} alt="CRPF contingent marching at the Republic Day parade" />
-      <div className="heroA-shade" />
-      <div className="wrap heroA-in">
-        <div className="eyebrow hero-in">CAPF Assistant Commandant · Paper 1 & Paper 2</div>
-        <h1 className="hero-in">Lead a company of the CAPF. <span>Start with the paper.</span></h1>
-        <p className="hero-in">Batches by Abhishek Kumar, who cleared CAPF AC three times. The Paper 2 batch covered all 10 questions asked in CAPF AC 2026.</p>
-        <div className="hero-in"><Ctas light /></div>
-      </div>
-      <div className="wrap heroA-stats hero-in">
-        {STATS.map((s) => <div key={s.label}><b data-count={s.value}>{s.value}</b><span>{s.label}</span></div>)}
-      </div>
-    </section>
-  );
-}
-
-function HeroB() {
-  return (
-    <section className="heroB">
-      <div className="wrap heroB-in">
-        <div>
-          <div className="pill hero-in"><span className="dot" /> Articul8 covered 10/10 Paper 2 questions in CAPF AC 2026</div>
-          <h1 className="hero-in">Prepare for CAPF AC with someone who has <em>cleared it three times.</em></h1>
-          <p className="hero-in">Live and recorded batches for Paper 1 and Paper 2 by Abhishek Kumar and team, with every previous-year question free to practise here.</p>
-          <div className="hero-in"><Ctas /></div>
-          <div className="heroB-trust hero-in">
-            <div className="faces">{TEAM.map((t) => <span key={t.name}>{t.initials}</span>)}</div>
-            <div><b>5,000+ students</b> on the Ace Defence app</div>
+    <>
+      <section className="heroA">
+        <img className="heroA-tex" src={img('photo/crpf-contingent.jpg')} alt="" />
+        <div className="wrap heroA-in">
+          <div className="heroA-copy">
+            <div className="hchip hero-in"><span className="dot" /> Genesis 2027 and Articul8 enrolments open</div>
+            <h1 className="hero-in">Crack CAPF AC with a mentor who <em>cleared it three times.</em></h1>
+            <p className="hero-in">Paper 1 and Paper 2 batches by Abhishek Kumar and team. The Paper 2 batch covered all 10 questions asked in CAPF AC 2026.</p>
+            <div className="hero-in"><Ctas light /></div>
+          </div>
+          <div className="heroA-art hero-in" aria-hidden>
+            <img className="cover back" src={img('batch/genesis.jpg')} alt="" />
+            <img className="cover front" src={img('batch/articul8.jpg')} alt="" />
+            <div className="float f1">{HIT}</div>
+            <div className="float f2"><b>5,000+</b><small>students on the app</small></div>
           </div>
         </div>
-        <div className="heroB-media hero-in">
-          <img src={img('photo/crpf-contingent.jpg')} alt="CRPF contingent at the Republic Day parade" />
-          <div className="heroB-card c1"><b>47.1K</b><span>learn free on YouTube</span></div>
-          <div className="heroB-card c2"><Icon name="check" size={18} /><span><b>Genesis 2027</b> enrolments open</span></div>
-        </div>
-      </div>
-    </section>
+      </section>
+      <HeroStats />
+    </>
   );
 }
 
-function HeroC() {
+/** B: light page, arched parade photo with a batch cover and result card layered on it. */
+function HeroB() {
   return (
-    <section className="heroC">
-      <div className="wrap">
-        <div className="heroC-top">
-          <div className="eyebrow hero-in">Ace Defence · by {BRAND.by}</div>
-          <h1 className="hero-in">The CAPF AC batch that called <em>10 out of 10.</em></h1>
-          <p className="hero-in">Every Paper 2 question in CAPF AC 2026 was covered in Articul8. Pair it with GS Genesis for Paper 1, and practise every PYQ here for free.</p>
-          <div className="hero-in" style={{ display: 'flex', justifyContent: 'center' }}><Ctas /></div>
+    <>
+      <section className="heroB">
+        <div className="wrap heroB-in">
+          <div>
+            <div className="hchip light hero-in"><span className="dot" /> Genesis 2027 and Articul8 enrolments open</div>
+            <h1 className="hero-in">Crack CAPF AC with a mentor who <em>cleared it three times.</em></h1>
+            <p className="hero-in">Paper 1 and Paper 2 batches by Abhishek Kumar and team, plus every previous-year question free to practise here.</p>
+            <div className="hero-in"><Ctas /></div>
+          </div>
+          <div className="heroB-art hero-in" aria-hidden>
+            <div className="arch"><img src={img('photo/crpf-contingent.jpg')} alt="" /></div>
+            <img className="cover" src={img('batch/articul8.jpg')} alt="" />
+            <div className="float f1">{HIT}</div>
+          </div>
         </div>
-        <div className="heroC-photo hero-in">
-          <img src={img('photo/bsf-camels.jpg')} alt="BSF camel contingent at the Republic Day parade" />
-          <div className="heroC-stats">{STATS.map((s) => <div key={s.label}><b data-count={s.value}>{s.value}</b><span>{s.label}</span></div>)}</div>
+      </section>
+      <HeroStats />
+    </>
+  );
+}
+
+/** C: full-bleed parade photo, copy on the left, a glass panel listing the live batches. */
+function HeroC() {
+  const live = COURSES.filter((c) => c.price);
+  return (
+    <>
+      <section className="heroC">
+        <img className="heroC-bg" src={img('photo/bsf-camels.jpg')} alt="BSF camel contingent at the Republic Day parade" />
+        <div className="wrap heroC-in">
+          <div className="heroC-copy">
+            <div className="hchip hero-in"><span className="dot" /> CAPF Assistant Commandant 2027</div>
+            <h1 className="hero-in">Crack CAPF AC with a mentor who <em>cleared it three times.</em></h1>
+            <p className="hero-in">The Paper 2 batch covered all 10 questions asked in CAPF AC 2026.</p>
+            <div className="hero-in"><Ctas light /></div>
+          </div>
+          <div className="glass hero-in">
+            <div className="glass-h">Batches open now</div>
+            {live.map((c) => (
+              <a key={c.id} href={c.url} {...ext} className="glass-row">
+                <img src={img(c.img)} alt="" />
+                <span><b>{c.name}</b><small>{c.paper} · {c.facts[0]}</small></span>
+                <span className="glass-p">{inr(c.price!)}</span>
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <HeroStats />
+    </>
   );
 }
 
 /* ================================ COURSES ================================ */
 
+function Cover({ c, className = '' }: { c: Course; className?: string }) {
+  return (
+    <a className={`cover-frame ${className}`} href={c.url} {...ext}>
+      <img src={img(c.img)} alt={`${c.name} batch`} loading="lazy" />
+      {c.soon && <span className="soon">Launching soon</span>}
+    </a>
+  );
+}
+
 function CourseBig({ c }: { c: Course }) {
   return (
     <article className={`cbig ${c.featured ? 'feat' : ''}`}>
-      <div className="cbig-top">
-        <span className="tag">{c.paper}</span>
-        <span className="cbig-kick">{c.kicker}</span>
+      <Cover c={c} />
+      <div className="cbig-body">
+        <div className="cbig-top"><span className="tag">{c.paper}</span><span className="cbig-kick">{c.kicker}</span></div>
+        <h3>{c.name}</h3>
+        <p className="muted">{c.blurb}</p>
+        <div className="facts">{c.facts.map((f) => <span key={f}>{f}</span>)}</div>
+        <ul className="hp-ticks">{c.includes.map((i) => <li key={i}>{i}</li>)}</ul>
+        <div className="cbig-foot"><Price c={c} /><a className={`btn ${c.featured ? 'gold' : ''}`} href={c.url} {...ext}>Enrol now <Icon name="arrow" size={18} /></a></div>
       </div>
-      <h3>{c.name}</h3>
-      <p className="muted">{c.blurb}</p>
-      <div className="facts">{c.facts.map((f) => <span key={f}>{f}</span>)}</div>
-      <ul className="hp-ticks">{c.includes.map((i) => <li key={i}>{i}</li>)}</ul>
-      <div className="cbig-foot"><Price c={c} /><a className={`btn ${c.featured ? 'gold' : ''}`} href={c.url} {...ext}>Enrol now <Icon name="arrow" size={18} /></a></div>
     </article>
   );
 }
 
+function SmallCourse({ c }: { c: Course }) {
+  return (
+    <a className="csmall" href={c.url} {...ext}>
+      <span className="csmall-img"><img src={img(c.img)} alt="" loading="lazy" />{c.soon && <span className="soon">Soon</span>}</span>
+      <span className="csmall-body"><span className="tag">{c.paper}</span><b>{c.name}</b><small>{c.blurb}</small><em>{c.kicker} <Icon name="arrow" size={15} /></em></span>
+    </a>
+  );
+}
+
+/** A: two big cover cards, then the smaller batches with thumbnails. */
 function CoursesA() {
-  const [main, rest] = [COURSES.slice(0, 2), COURSES.slice(2)];
   return (
     <section id="courses" className="hp-sec">
       <div className="wrap">
         <Head eyebrow="Batches" title="Two batches. Both papers covered." sub="Most aspirants take Genesis for Paper 1 and Articul8 for Paper 2. Classes run on the Ace Defence app." />
-        <div className="cA-main" data-stagger>{main.map((c) => <CourseBig key={c.id} c={c} />)}</div>
-        <div className="cA-rest" data-stagger>
-          {rest.map((c) => (
-            <a key={c.id} className="cA-row" href={c.url} {...ext}>
-              <span className="tag">{c.paper}</span>
-              <span className="cA-name"><b>{c.name}</b><small>{c.blurb}</small></span>
-              <span className="cA-note">{c.kicker}</span>
-              <Icon name="arrow" size={18} />
-            </a>
-          ))}
-        </div>
+        <div className="cA-main" data-stagger>{COURSES.slice(0, 2).map((c) => <CourseBig key={c.id} c={c} />)}</div>
+        <div className="cA-rest" data-stagger>{COURSES.slice(2).map((c) => <SmallCourse key={c.id} c={c} />)}</div>
       </div>
     </section>
   );
 }
 
+/** B: magazine rows, cover and details alternating sides. */
 function CoursesB() {
-  const [sel, setSel] = React.useState(0);
-  const c = COURSES[sel];
   return (
     <section id="courses" className="hp-sec">
       <div className="wrap">
-        <Head eyebrow="Batches" title="Find your batch" />
-        <div className="cB" data-reveal>
-          <div className="cB-list" role="tablist">
-            {COURSES.map((x, i) => (
-              <button key={x.id} role="tab" aria-selected={sel === i} className={sel === i ? 'on' : ''} onClick={() => setSel(i)}>
-                <span><b>{x.name}</b><small>{x.kicker}</small></span>
-                <span className="cB-p">{x.price ? inr(x.price) : x.soon ? 'Soon' : 'Included'}</span>
-              </button>
-            ))}
-          </div>
-          <div className="cB-detail" key={c.id}>
-            <span className="tag">{c.paper}</span>
-            <h3>{c.name}</h3>
-            <p className="muted">{c.blurb}</p>
-            <div className="facts">{c.facts.map((f) => <span key={f}>{f}</span>)}</div>
-            <ul className="hp-ticks two">{c.includes.map((i) => <li key={i}>{i}</li>)}</ul>
-            <div className="cbig-foot"><Price c={c} /><a className="btn" href={c.url} {...ext}>{c.soon ? 'Get notified' : 'Enrol now'} <Icon name="arrow" size={18} /></a></div>
-          </div>
+        <Head eyebrow="Batches" title="Two batches. Both papers covered." sub="Most aspirants take Genesis for Paper 1 and Articul8 for Paper 2." />
+        <div className="cB">
+          {COURSES.slice(0, 2).map((c, i) => (
+            <article key={c.id} className={`cB-row ${i % 2 ? 'flip' : ''}`} data-reveal>
+              <Cover c={c} />
+              <div className="cB-body">
+                <div className="cbig-top"><span className="tag">{c.paper}</span><span className="cbig-kick">{c.kicker}</span></div>
+                <h3>{c.name}</h3>
+                <p className="muted">{c.blurb}</p>
+                <ul className="hp-ticks">{c.includes.map((x) => <li key={x}>{x}</li>)}</ul>
+                <div className="cbig-foot"><Price c={c} /><a className={`btn ${c.featured ? 'gold' : ''}`} href={c.url} {...ext}>Enrol now <Icon name="arrow" size={18} /></a></div>
+              </div>
+            </article>
+          ))}
         </div>
+        <div className="cA-rest" data-stagger>{COURSES.slice(2).map((c) => <SmallCourse key={c.id} c={c} />)}</div>
       </div>
     </section>
   );
 }
 
+/** C: four image cards in a row. */
 function CoursesC() {
   return (
     <section id="courses" className="hp-sec">
@@ -178,12 +221,13 @@ function CoursesC() {
         <div className="cC" data-stagger>
           {COURSES.map((c) => (
             <article key={c.id} className={`cC-card ${c.featured ? 'feat' : ''}`}>
-              {c.featured && <div className="cC-flag">10/10 in CAPF AC 2026</div>}
-              <span className="tag">{c.paper}</span>
-              <h3>{c.name}</h3>
-              <p className="muted">{c.blurb}</p>
-              <ul className="hp-ticks">{c.facts.map((f) => <li key={f}>{f}</li>)}</ul>
-              <div className="cC-foot"><Price c={c} /><a className={`btn block ${c.price ? '' : 'ghost'}`} href={c.url} {...ext}>{c.price ? 'Enrol now' : 'Details'}</a></div>
+              <Cover c={c} />
+              <div className="cC-body">
+                <span className="tag">{c.paper}</span>
+                <h3>{c.name}</h3>
+                <ul className="hp-ticks">{c.facts.map((f) => <li key={f}>{f}</li>)}</ul>
+                <div className="cC-foot"><Price c={c} /><a className={`btn block ${c.price ? '' : 'ghost'}`} href={c.url} {...ext}>{c.price ? 'Enrol now' : 'Details'}</a></div>
+              </div>
             </article>
           ))}
         </div>
@@ -197,6 +241,7 @@ function CoursesC() {
 function ProofA() {
   return (
     <section id="results" className="hp-sec band">
+      <img className="band-tex" src={img('photo/crpf-band.jpg')} alt="" />
       <div className="wrap">
         <Head eyebrow="Results" title="The record so far" sub="From the exam hall, and from students on the course store." />
         <div className="pA-grid" data-stagger>{PROOF.map((p) => <div key={p.big} className="pA-tile"><b>{p.big}</b><p>{p.text}</p></div>)}</div>
@@ -325,7 +370,7 @@ function VideoCard({ v }: { v: (typeof VIDEOS)[number] }) {
 
 function FreeA() {
   return (
-    <section className="hp-sec">
+    <section className="hp-sec tint">
       <div className="wrap">
         <Head eyebrow="Free to start" title="Learn free before you pay a rupee" sub={<>1,100+ classes on YouTube, weekly quizzes on the app, and every PYQ here.</>} />
         <div className="fA">

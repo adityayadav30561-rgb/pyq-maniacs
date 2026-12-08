@@ -41,7 +41,7 @@ function useHomeMotion(scope: React.RefObject<HTMLDivElement | null>) {
 }
 
 /** Which of the three lab designs each section uses (0 = A, 1 = B, 2 = C). */
-const PICK = { Hero: 2, Courses: 0, Proof: 0, Team: 0, Free: 0, Close: 0 } as const;
+const PICK = { Hero: 0, Courses: 1, Proof: 0, Team: 0, Free: 0, Close: 0 } as const;
 
 export default function Home() {
   const scope = React.useRef<HTMLDivElement>(null);

@@ -37,7 +37,8 @@ export type Course = {
   url?: string;
   soon?: boolean;
   featured?: boolean;
-  photo?: string;
+  /** Cover image under public/img/. */
+  img: string;
 };
 
 export const COURSES: Course[] = [
@@ -46,28 +47,28 @@ export const COURSES: Course[] = [
     blurb: 'The Paper 2 batch with 4 years of accuracy: essays, reports, arguments, précis and comprehension, taught theme by theme.',
     facts: ['60+ live lectures', 'Recorded + live', '1-year validity'],
     includes: ['Paper 2 Guidebook and theme-wise workbook classes', "Ranker's Script notes and weekly current issues", 'P2 Compass magazine and Answer Writing Kit', 'Live answer writing with model answers', 'Grammar, précis and revision masterclasses'],
-    price: 3980, mrp: 4980, url: 'https://fvbkdj.courses.store/909556',
+    price: 3980, mrp: 4980, url: 'https://fvbkdj.courses.store/909556', img: 'batch/articul8.jpg',
   },
   {
     id: 'genesis', name: 'GS Genesis 2027', kicker: 'Foundation for Paper 1', paper: 'Paper 1',
     blurb: 'General Studies from scratch for CAPF AC 2027, also useful for CDS. Comes with the Current Affairs Navigator course.',
     facts: ['95 videos · 27 files', 'Live active-recall sessions', '1-year validity'],
     includes: ['Foundation notes and quick revision sheets', 'PYQMania, MCQMania and Hidden Marks booklets', 'Current Affairs Navigator with PIB coverage', 'MCQ aptitude building course', 'Performance sheets and one-to-one mentorship'],
-    price: 3990, mrp: 7990, url: 'https://fvbkdj.courses.store/887516',
+    price: 3990, mrp: 7990, url: 'https://fvbkdj.courses.store/887516', img: 'batch/genesis.jpg',
   },
   {
     id: 'navigator', name: 'Current Affairs Navigator', kicker: 'Included with Genesis', paper: 'Current affairs',
     blurb: 'Monthly current affairs for CAPF and CDS, with the Navigator magazine and PIB coverage. Comes free with GS Genesis 2027.',
     facts: ['Monthly magazine', 'PIB Hunt coverage', 'Exam-focused'],
     includes: ['Monthly Navigator magazine', 'PIB Hunt round-ups', 'Topic-wise MCQs'],
-    url: 'https://fvbkdj.courses.store/887516',
+    url: 'https://fvbkdj.courses.store/887516', img: 'yt/R1Qj5_WCUwc.jpg',
   },
   {
     id: 'arjuna', name: 'Arjuna', kicker: 'Launching soon', paper: 'NCERT base', soon: true,
     blurb: 'An NCERT-first batch for aspirants starting from zero. The first NCERT notes are already up on the app.',
     facts: ['NCERT foundation', 'Starts soon'],
     includes: ['NCERT-based notes', 'Topic-wise practice'],
-    url: 'https://fvbkdj.courses.store/',
+    url: 'https://fvbkdj.courses.store/', img: 'photo/crpf-band.jpg',
   },
 ];
 
