@@ -1,4 +1,4 @@
-# PYQ Maniacs
+# Ace Defence
 
 A gamified, CAPF-themed practice website for CAPF AC Paper 1: PYQs as MCQs, sectional
 and full-length mock tests, 1v1 duels, squad chat and a 13-rank promotion ladder from
@@ -21,7 +21,7 @@ The site uses hash URLs (`/#/hq`), so `dist/` works on any static host with no s
 
 | Route | Screen |
 |---|---|
-| `/` | Landing: animated hero, guides, feature cards, try-one-question, rank staircase |
+| `/` | Ace Defence home page (GSAP): hero, mentor, batches, why us, results, testimonials, free practice, FAQ. Content in `src/data/site.ts`; items marked `placeholder` need real details. |
 | `/enlist` | Call sign, emblem, force (BSF, CRPF, ITBP, SSB, CISF), oath |
 | `/hq` | Rank and XP, streak, daily orders, launch tiles, leaderboard, subject mastery, demo controls |
 | `/pyq`, `/pyq/practice` | PYQ Arsenal by subject or year; practice with instant explanations and combos |

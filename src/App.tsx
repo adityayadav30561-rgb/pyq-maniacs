@@ -1,6 +1,6 @@
 import { Route, Routes, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
-import Landing from './pages/Landing';
+import Home from './pages/Home';
 import Enlist from './pages/Enlist';
 import HQ from './pages/HQ';
 import Pyq from './pages/Pyq';
@@ -17,8 +17,8 @@ import Lab from './pages/Lab';
 export default function App() {
   return (
     <Routes>
+      <Route index element={<Home />} />
       <Route element={<Layout />}>
-        <Route index element={<Landing />} />
         <Route path="enlist" element={<Enlist />} />
         <Route path="hq" element={<HQ />} />
         <Route path="pyq" element={<Pyq />} />

@@ -27,15 +27,13 @@ function Hud() {
   return (
     <header className="hud">
       <div className="wrap hud-in">
-        <Link to="/" className="logo" aria-label="PYQ Maniacs home">
-          <Star size={26} />
-          <span>PYQ <b>Maniacs</b></span>
+        <Link to="/" className="logo" aria-label="Ace Defence home">
+          <Star size={24} />
+          <span>Ace <b>Defence</b></span>
         </Link>
-        {enlisted && (
-          <nav className="nav">
-            {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
-          </nav>
-        )}
+        <nav className="nav">
+          {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
+        </nav>
         <div className="hud-stats">
           {enlisted ? (
             <>
@@ -60,8 +58,6 @@ function Hud() {
 }
 
 function TabBar() {
-  const enlisted = useGame((s) => s.enlisted);
-  if (!enlisted) return null;
   return (
     <nav className="tabbar">
       {NAV.filter((n) => TABS.includes(n.to)).map((n) => (
@@ -82,7 +78,7 @@ export default function Layout() {
         <Outlet />
       </motion.main>
       <footer className="wrap muted" style={{ padding: '28px 0 100px', fontSize: 13, textAlign: 'center', borderTop: '1px solid var(--line)' }}>
-        PYQ Maniacs · CAPF AC Paper 1 · Design preview with sample questions
+        Ace Defence · Practice area · Sample questions in this design preview
       </footer>
       <TabBar />
       <XpPopups />
