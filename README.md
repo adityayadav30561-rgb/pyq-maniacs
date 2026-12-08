@@ -31,6 +31,7 @@ The site uses hash URLs (`/#/hq`), so `dist/` works on any static host with no s
 | `/ranks` | 13-rank ladder with insignia per force, leaderboard |
 | `/library` | Course PDFs by subject, free or locked |
 | `/lab` | Design lab: every character mood and insignia on one page |
+| `/lab/home` | Home-page lab: each section drawn three ways (A, B, C); `PICK` in `src/pages/Home.tsx` chooses the one shown |
 
 **Demo controls** (bottom of HQ): add XP, trigger a promotion, switch between
 "enrolled student" and "visitor" to see locked content, reset progress.

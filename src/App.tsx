@@ -13,11 +13,13 @@ import Squad from './pages/Squad';
 import Ranks from './pages/Ranks';
 import Library from './pages/Library';
 import Lab from './pages/Lab';
+import HomeLab from './pages/home/HomeLab';
 
 export default function App() {
   return (
     <Routes>
       <Route index element={<Home />} />
+      <Route path="lab/home" element={<HomeLab />} />
       <Route element={<Layout />}>
         <Route path="enlist" element={<Enlist />} />
         <Route path="hq" element={<HQ />} />
