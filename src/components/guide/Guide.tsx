@@ -87,15 +87,13 @@ export function GuideTour({ tourKey, steps, delay = 600 }: { tourKey: string; st
             key={i}
             initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-            style={{ position: 'fixed', zIndex: 80, left: 16, right: 16, bottom: 18, display: 'flex', alignItems: 'flex-end', gap: 6, maxWidth: 620, pointerEvents: 'none' }}
+            style={{ position: 'fixed', zIndex: 80, left: 16, right: 16, bottom: 14, display: 'flex', alignItems: 'flex-end', maxWidth: 680, pointerEvents: 'none' }}
           >
-            <motion.div initial={{ scale: 0.4, rotate: -15 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }} style={{ flex: 'none' }}>
-              <Character who={who} mood={step.mood ?? 'wave'} size={118} />
-            </motion.div>
-            <div className="speech" style={{ pointerEvents: 'auto', marginBottom: 30, flex: 1 }}>
+            {/* The guide stands to the right and holds the panel up, like a sign. */}
+            <div className="speech" style={{ pointerEvents: 'auto', marginBottom: 46, flex: 1, position: 'relative', zIndex: 1 }}>
               <div className="who">{NAMES[who]}</div>
               <div style={{ minHeight: 48 }}><Typewriter text={step.text} /></div>
-              <div className="row" style={{ marginTop: 12, justifyContent: 'space-between' }}>
+              <div className="row" style={{ marginTop: 12, justifyContent: 'space-between', paddingRight: 14 }}>
                 <div className="row" style={{ gap: 5 }}>
                   {steps.map((_, k) => <span key={k} style={{ width: k === i ? 18 : 7, height: 7, borderRadius: 4, background: k === i ? '#7a4b00' : '#c3b78f', transition: 'width .2s' }} />)}
                 </div>
@@ -105,6 +103,10 @@ export function GuideTour({ tourKey, steps, delay = 600 }: { tourKey: string; st
                 </div>
               </div>
             </div>
+            <motion.div initial={{ x: 60, rotate: 8 }} animate={{ x: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 14 }}
+              style={{ flex: 'none', marginLeft: -4, position: 'relative', zIndex: 2 }}>
+              <Character who={who} mood={step.mood ?? 'happy'} holding size={(who === 'ustaad' ? 150 : 130) * (typeof window !== 'undefined' && window.innerWidth < 600 ? 0.72 : 1)} />
+            </motion.div>
           </motion.div>
         </motion.div>
       )}

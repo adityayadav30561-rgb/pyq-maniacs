@@ -1,200 +1,341 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { FacetStar, METALS } from '../insignia/svgParts';
 
+/**
+ * The guide characters, drawn as classic cartoon clip-art: full body, chunky
+ * proportions, thick ink outlines and flat colour with one shade tone.
+ *
+ * Ustaad: a burly, stern drill instructor with a grey walrus moustache.
+ * Cadet Chhotu: a skinny, eager recruit lost under an oversized helmet.
+ */
 export type Mood = 'happy' | 'cheer' | 'think' | 'sad' | 'salute' | 'shout' | 'wave';
 export type Who = 'ustaad' | 'chhotu';
 
-const SKIN = { ustaad: '#C68A5C', ustaadShade: '#A66F47', chhotu: '#E0A57A', chhotuShade: '#C4865C' };
-const OLIVE = '#4F5F36', OLIVE_D = '#36421F', KHAKI = '#C9B98A', KHAKI_D = '#A8976A', INK = '#24180F';
+const INK = '#1B1A14';
+const SW = 3;
+const C = {
+  olive: '#5E7A3A', oliveD: '#4A622C', oliveL: '#7E9C52',
+  khaki: '#C8B07A', khakiD: '#A8915C', shirt: '#E4D3A0',
+  boot: '#24231D', grey: '#BCC1C4', greyD: '#8E959B',
+  gold: '#F2C230',
+};
 
-/** Eyes that blink every few seconds. */
-function Eyes({ cx1, cx2, cy, r, mood, big }: { cx1: number; cx2: number; cy: number; r: number; mood: Mood; big?: boolean }) {
-  const reduce = useReducedMotion();
-  if (mood === 'happy' || mood === 'cheer') {
-    // Closed happy arcs.
-    return (
-      <g stroke={INK} strokeWidth={big ? 4 : 3.4} strokeLinecap="round" fill="none">
-        <path d={`M${cx1 - r} ${cy + 2} Q${cx1} ${cy - r - 2} ${cx1 + r} ${cy + 2}`} />
-        <path d={`M${cx2 - r} ${cy + 2} Q${cx2} ${cy - r - 2} ${cx2 + r} ${cy + 2}`} />
-      </g>
-    );
-  }
-  const look = mood === 'think' ? { x: 3, y: -3 } : mood === 'sad' ? { x: 0, y: 2 } : { x: 0, y: 0 };
-  return (
-    <motion.g
-      style={{ transformOrigin: `100px ${cy}px`, transformBox: 'view-box' }}
-      animate={reduce ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }}
-      transition={{ duration: 4.2, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity }}
-    >
-      {[cx1, cx2].map((cx) => (
-        <g key={cx}>
-          <ellipse cx={cx} cy={cy} rx={r} ry={r * 1.15} fill="#fff" stroke={INK} strokeWidth={1.6} />
-          <circle cx={cx + look.x} cy={cy + look.y + 1} r={r * 0.58} fill={INK} />
-          <circle cx={cx + look.x + r * 0.25} cy={cy + look.y - r * 0.2} r={r * 0.2} fill="#fff" />
-        </g>
-      ))}
-    </motion.g>
-  );
+type ArmPose = 'down' | 'droop' | 'up' | 'wave' | 'hold' | 'salute' | 'chin';
+
+/** Which way each arm goes for a mood. L is the arm on the viewer's left. */
+function armsFor(mood: Mood, holding: boolean): { L: ArmPose; R: ArmPose } {
+  const R: ArmPose = mood === 'cheer' || mood === 'shout' ? 'up' : mood === 'wave' ? 'wave' : mood === 'salute' ? 'salute' : mood === 'think' ? 'chin' : mood === 'sad' ? 'droop' : 'down';
+  const L: ArmPose = holding ? 'hold' : mood === 'cheer' ? 'up' : mood === 'sad' ? 'droop' : 'down';
+  return { L, R };
 }
 
-function Arm({ mood, shoulder, sleeve, skin, side, layer }: { mood: Mood; shoulder: [number, number]; sleeve: string; skin: string; side: 1 | -1; layer: 'back' | 'front' }) {
-  const reduce = useReducedMotion();
-  const [sx, sy] = shoulder;
-  const saluting = mood === 'salute' && side === -1;
-  if (saluting !== (layer === 'front')) return null;
-  if (saluting) {
-    // Hand at the brow.
-    return (
-      <g>
-        <path d={`M${sx} ${sy} L${sx - 26} ${sy - 40}`} stroke={sleeve} strokeWidth={20} strokeLinecap="round" />
-        <path d={`M${sx - 26} ${sy - 40} L${sx - 4} ${sy - 78}`} stroke={sleeve} strokeWidth={17} strokeLinecap="round" />
-        <rect x={sx - 12} y={sy - 96} width={30} height={13} rx={6} fill={skin} stroke={INK} strokeWidth={1.4} transform={`rotate(-28 ${sx} ${sy - 90})`} />
-      </g>
-    );
-  }
-  const raised = mood === 'cheer' || (mood === 'wave' && side === 1) || (mood === 'shout' && side === 1);
-  // A bust portrait: arms only show when raised.
-  if (!raised) return null;
-  const up = side * 150;
+type Body = { px: number; py: number; len: number; thick: number; fist: number; sleeve: string; skin: string };
+
+/** A thick outlined limb: ink stroke underneath, colour stroke on top. */
+function Limb({ d, w, color }: { d: string; w: number; color: string }) {
   return (
-    <motion.g
-      style={{ transformOrigin: `${sx}px ${sy}px`, transformBox: 'view-box' }}
-      initial={{ rotate: up }}
-      animate={
-        reduce ? { rotate: up } : { rotate: mood === 'wave' ? [up, up - side * 30, up] : [up - side * 6, up + side * 6, up - side * 6] }
-      }
-      transition={{ duration: mood === 'wave' ? 0.7 : 0.5, repeat: Infinity }}
-    >
-      <path d={`M${sx} ${sy} L${sx} ${sy + 52}`} stroke={sleeve} strokeWidth={19} strokeLinecap="round" />
-      <circle cx={sx} cy={sy + 60} r={10} fill={skin} stroke={INK} strokeWidth={1.5} />
-    </motion.g>
-  );
-}
-
-function Mouth({ mood, cx, cy, w }: { mood: Mood; cx: number; cy: number; w: number }) {
-  switch (mood) {
-    case 'shout':
-      return <ellipse cx={cx} cy={cy + 4} rx={w * 0.45} ry={w * 0.5} fill="#5A1A14" stroke={INK} strokeWidth={1.6} />;
-    case 'sad':
-      return <path d={`M${cx - w / 2} ${cy + 6} Q${cx} ${cy - 4} ${cx + w / 2} ${cy + 6}`} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />;
-    case 'think':
-      return <path d={`M${cx - w / 3} ${cy + 2} L${cx + w / 2.4} ${cy - 1}`} stroke={INK} strokeWidth={3} strokeLinecap="round" />;
-    case 'cheer':
-    case 'happy':
-    case 'wave':
-      return (
-        <g>
-          <path d={`M${cx - w / 2} ${cy - 2} Q${cx} ${cy + w * 0.75} ${cx + w / 2} ${cy - 2} Z`} fill="#5A1A14" stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
-          <path d={`M${cx - w / 3} ${cy + w * 0.36} Q${cx} ${cy + w * 0.22} ${cx + w / 3} ${cy + w * 0.36}`} fill="#E8706A" />
-        </g>
-      );
-    default:
-      return <path d={`M${cx - w / 2} ${cy} Q${cx} ${cy + w * 0.4} ${cx + w / 2} ${cy}`} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round" />;
-  }
-}
-
-/** Ustaad: the drill instructor. Beret, handlebar moustache, a heart of gold. */
-function Ustaad({ mood }: { mood: Mood }) {
-  const brow = mood === 'shout' ? 10 : mood === 'sad' ? -10 : mood === 'think' ? 6 : 0;
-  return (
-    <g>
-      <Arm mood={mood} shoulder={[56, 186]} sleeve={KHAKI} skin={SKIN.ustaad} side={-1} layer="back" />
-      <Arm mood={mood} shoulder={[144, 186]} sleeve={KHAKI} skin={SKIN.ustaad} side={1} layer="back" />
-      {/* Torso */}
-      <path d="M38 240 Q40 176 100 168 Q160 176 162 240 Z" fill={KHAKI} stroke={INK} strokeWidth={2} />
-      <path d="M100 172 L100 240" stroke={KHAKI_D} strokeWidth={2} />
-      <path d="M86 170 L100 190 L114 170" fill="#E9DDB8" stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />
-      {[198, 214, 230].map((y) => <circle key={y} cx={100} cy={y} r={2.6} fill={METALS.brass.mid} stroke={INK} strokeWidth={0.8} />)}
-      {/* Epaulettes with pips */}
-      <rect x={44} y={176} width={34} height={11} rx={4} fill={OLIVE} stroke={INK} strokeWidth={1.4} transform="rotate(12 61 181)" />
-      <rect x={122} y={176} width={34} height={11} rx={4} fill={OLIVE} stroke={INK} strokeWidth={1.4} transform="rotate(-12 139 181)" />
-      <g transform="rotate(-12 139 181)"><FacetStar cx={139} cy={181.5} r={5} metal={METALS.white} /></g>
-      <g transform="rotate(12 61 181)"><FacetStar cx={61} cy={181.5} r={5} metal={METALS.white} /></g>
-      {/* Name tape */}
-      <rect x={112} y={202} width={34} height={9} rx={2} fill={OLIVE_D} />
-      <text x={129} y={209.3} fontSize={7} fill={KHAKI} textAnchor="middle" fontFamily="'Black Ops One', sans-serif">USTAAD</text>
-
-
-      {/* Neck and head */}
-      <rect x={86} y={140} width={28} height={32} rx={8} fill={SKIN.ustaadShade} />
-      <ellipse cx={48} cy={104} rx={9} ry={13} fill={SKIN.ustaad} stroke={INK} strokeWidth={1.8} />
-      <ellipse cx={152} cy={104} rx={9} ry={13} fill={SKIN.ustaad} stroke={INK} strokeWidth={1.8} />
-      <path d="M50 96 Q50 46 100 44 Q150 46 150 96 Q152 150 100 156 Q48 150 50 96 Z" fill={SKIN.ustaad} stroke={INK} strokeWidth={2} />
-      {/* Beret, tilted, with a gold star badge */}
-      <path d="M42 72 Q44 30 104 26 Q168 26 162 66 Q150 58 102 60 Q62 62 42 72 Z" fill={OLIVE} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
-      <path d="M44 72 Q100 56 160 66" stroke={OLIVE_D} strokeWidth={7} fill="none" strokeLinecap="round" />
-      <circle cx={146} cy={30} r={4} fill={OLIVE_D} />
-      <FacetStar cx={72} cy={52} r={10} metal={METALS.gold} strokeWidth={0.8} />
-      {/* Eyebrows */}
-      <g stroke={INK} strokeWidth={6} strokeLinecap="round">
-        <line x1={68} y1={84 - brow * 0.2} x2={90} y2={86 + brow * 0.6} />
-        <line x1={110} y1={86 + brow * 0.6} x2={132} y2={84 - brow * 0.2} />
-      </g>
-      <Eyes cx1={80} cx2={120} cy={100} r={7.5} mood={mood} />
-      {/* Nose and cheeks */}
-      <path d="M100 104 Q108 118 100 122" stroke={SKIN.ustaadShade} strokeWidth={3.2} fill="none" strokeLinecap="round" />
-      <circle cx={66} cy={120} r={7} fill="#E07B6A" opacity={0.4} />
-      <circle cx={134} cy={120} r={7} fill="#E07B6A" opacity={0.4} />
-      <Mouth mood={mood} cx={100} cy={137} w={22} />
-      {/* Handlebar moustache, drawn last so it sits over the mouth's top edge */}
-      <path d="M100 124 Q86 120 74 126 Q62 132 56 122 Q54 138 72 138 Q88 136 100 130 Q112 136 128 138 Q146 138 144 122 Q138 132 126 126 Q114 120 100 124 Z" fill="#2B1D14" stroke={INK} strokeWidth={1.2} />
-      <Arm mood={mood} shoulder={[56, 186]} sleeve={KHAKI} skin={SKIN.ustaad} side={-1} layer="front" />
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} stroke={INK} strokeWidth={w + SW * 2} />
+      <path d={d} stroke={color} strokeWidth={w} />
     </g>
   );
 }
 
-/** Cadet Chhotu: an eager recruit with an oversized helmet. */
-function Chhotu({ mood }: { mood: Mood }) {
-  const brow = mood === 'sad' ? -6 : mood === 'shout' ? 5 : mood === 'think' ? 3 : 0;
+/** A big cartoon fist with knuckle creases. */
+function Fist({ cx, cy, r, skin }: { cx: number; cy: number; r: number; skin: string }) {
   return (
     <g>
-      <Arm mood={mood} shoulder={[64, 194]} sleeve={OLIVE} skin={SKIN.chhotu} side={-1} layer="back" />
-      <Arm mood={mood} shoulder={[136, 194]} sleeve={OLIVE} skin={SKIN.chhotu} side={1} layer="back" />
-      <path d="M48 240 Q50 184 100 178 Q150 184 152 240 Z" fill={OLIVE} stroke={INK} strokeWidth={2} />
-      {/* Camo blobs */}
-      <path d="M62 210 q8 -8 16 0 q-4 8 -16 0Z M120 220 q10 -6 18 2 q-8 8 -18 -2Z M92 230 q6 -6 12 0 q-6 6 -12 0Z" fill={OLIVE_D} />
-      <path d="M88 180 L100 196 L112 180" fill={KHAKI} stroke={INK} strokeWidth={1.4} />
-      <rect x={88} y={156} width={24} height={26} rx={8} fill={SKIN.chhotuShade} />
-      <ellipse cx={52} cy={118} rx={9} ry={12} fill={SKIN.chhotu} stroke={INK} strokeWidth={1.8} />
-      <ellipse cx={148} cy={118} rx={9} ry={12} fill={SKIN.chhotu} stroke={INK} strokeWidth={1.8} />
-      <ellipse cx={100} cy={116} rx={50} ry={50} fill={SKIN.chhotu} stroke={INK} strokeWidth={2} />
-      {/* Oversized helmet */}
-      <path d="M36 98 Q34 30 100 26 Q166 30 164 98 Q100 84 36 98 Z" fill={OLIVE} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
-      <path d="M28 100 Q100 80 172 100" stroke={OLIVE_D} strokeWidth={9} fill="none" strokeLinecap="round" />
-      <path d="M60 52 q10 -10 20 0 q-10 8 -20 0Z M116 44 q10 -6 20 4 q-12 6 -20 -4Z M88 70 q8 -6 16 0 q-8 6 -16 0Z" fill={OLIVE_D} />
-      <path d="M70 40 Q84 32 96 34" stroke="#7E9060" strokeWidth={4} strokeLinecap="round" fill="none" />
-      <g stroke={INK} strokeWidth={4} strokeLinecap="round">
-        <line x1={72} y1={106 - brow * 0.3} x2={88} y2={104 + brow * 0.5} />
-        <line x1={112} y1={104 + brow * 0.5} x2={128} y2={106 - brow * 0.3} />
-      </g>
-      <Eyes cx1={82} cx2={118} cy={122} r={10} mood={mood} big />
-      <g fill="#B5734B" opacity={0.7}>
-        <circle cx={70} cy={138} r={1.6} /><circle cx={76} cy={141} r={1.6} /><circle cx={124} cy={141} r={1.6} /><circle cx={130} cy={138} r={1.6} />
-      </g>
-      <circle cx={70} cy={146} r={8} fill="#F08C7A" opacity={0.4} />
-      <circle cx={130} cy={146} r={8} fill="#F08C7A" opacity={0.4} />
-      <Mouth mood={mood} cx={100} cy={148} w={20} />
-      <Arm mood={mood} shoulder={[64, 194]} sleeve={OLIVE} skin={SKIN.chhotu} side={-1} layer="front" />
+      <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.9} fill={skin} stroke={INK} strokeWidth={SW} />
+      <path d={`M${cx - r * 0.55} ${cy - r * 0.15} q${r * 0.25} ${r * 0.25} ${r * 0.5} 0 M${cx - r * 0.05} ${cy - r * 0.15} q${r * 0.25} ${r * 0.25} ${r * 0.5} 0`} stroke={INK} strokeWidth={SW * 0.7} fill="none" strokeLinecap="round" />
     </g>
   );
 }
 
 /**
- * A guide character. Bobs gently while idle, hops when cheering, droops when sad.
+ * A straight arm that rotates about the shoulder: down, up, waving or holding the sign.
+ * Uses native SVG rotation (with SMIL for the loops) so the pivot is exactly the shoulder.
  */
-export function Character({ who = 'ustaad', mood = 'happy', size = 160, className }: { who?: Who; mood?: Mood; size?: number; className?: string }) {
+function SwingArm({ b, side, pose }: { b: Body; side: -1 | 1; pose: ArmPose }) {
+  const reduce = useReducedMotion();
+  const { px, py, len, thick, fist, sleeve, skin } = b;
+  // Degrees, clockwise. A hanging arm points down; `out` swings the hand away from the body.
+  const out = -side;
+  const base = pose === 'down' ? out * 6 : pose === 'droop' ? -out * 3 : pose === 'up' ? out * 135 : pose === 'wave' ? out * 125 : 82;
+  const swing = pose === 'up' ? [base - out * 10, base + out * 8] : pose === 'wave' ? [base - out * 12, base + out * 22] : null;
+  return (
+    <g transform={`rotate(${base} ${px} ${py})`}>
+      {swing && !reduce && (
+        <animateTransform attributeName="transform" type="rotate" dur={pose === 'wave' ? '0.6s' : '0.45s'} repeatCount="indefinite"
+          values={`${swing[0]} ${px} ${py};${swing[1]} ${px} ${py};${swing[0]} ${px} ${py}`} />
+      )}
+      <Limb d={`M${px} ${py} L${px} ${py + len}`} w={thick} color={sleeve} />
+      <path d={`M${px - thick / 2} ${py + len - 2} h${thick}`} stroke={INK} strokeWidth={SW * 0.8} />
+      <Fist cx={px} cy={py + len + fist * 0.75} r={fist} skin={skin} />
+    </g>
+  );
+}
+
+/** Bent arms for the salute and the fist-on-chin "thinking" pose (viewer's right arm). */
+function BentArm({ b, pose }: { b: Body; pose: 'salute' | 'chin' }) {
+  const { px, py, len, thick, fist, sleeve, skin } = b;
+  const k = len / 58;
+  if (pose === 'salute') {
+    const ex = px + 24 * k, ey = py - 26 * k;
+    const hx = px - 30 * k, hy = py - 62 * k;
+    return (
+      <g>
+        <Limb d={`M${px} ${py} L${ex} ${ey} L${hx} ${hy}`} w={thick} color={sleeve} />
+        <rect x={hx - fist * 1.5} y={hy - fist * 0.55} width={fist * 2.2} height={fist * 1.1} rx={fist * 0.5} fill={skin} stroke={INK} strokeWidth={SW} transform={`rotate(-28 ${hx} ${hy})`} />
+      </g>
+    );
+  }
+  const ex = px - 4 * k, ey = py + 50 * k;
+  const hx = px - 44 * k, hy = py + 12 * k;
+  return (
+    <g>
+      <Limb d={`M${px} ${py} L${ex} ${ey} L${hx} ${hy}`} w={thick} color={sleeve} />
+      <Fist cx={hx - 2} cy={hy - fist * 0.3} r={fist * 0.9} skin={skin} />
+    </g>
+  );
+}
+
+function Arms({ b, side, pose, layer }: { b: Body; side: -1 | 1; pose: ArmPose; layer: 'mid' | 'front' }) {
+  const bent = pose === 'salute' || pose === 'chin';
+  if (bent !== (layer === 'front')) return null;
+  return bent ? <BentArm b={b} pose={pose as 'salute' | 'chin'} /> : <SwingArm b={b} side={side} pose={pose} />;
+}
+
+/** Eyes that blink every few seconds. */
+function Blink({ cy, children }: { cy: number; children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.g style={{ transformOrigin: `110px ${cy}px`, transformBox: 'view-box' }}
+      animate={reduce ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }} transition={{ duration: 4.5, times: [0, 0.9, 0.93, 0.96, 1], repeat: Infinity }}>
+      {children}
+    </motion.g>
+  );
+}
+
+/* ------------------------------ Ustaad ------------------------------ */
+
+const U_SKIN = '#E2A27E', U_SKIN_D = '#C4835F', U_NOSE = '#E58E73';
+
+function UstaadFace({ mood }: { mood: Mood }) {
+  // Positive brow angle pulls the inner ends down: a stern scowl.
+  const brow = mood === 'shout' ? 16 : mood === 'sad' ? -16 : mood === 'cheer' ? -4 : mood === 'happy' || mood === 'wave' ? 4 : 10;
+  const closed = mood === 'happy' || mood === 'cheer';
+  return (
+    <g>
+      <g transform={`rotate(${-brow} 104 98)`}>
+        <path d="M66 98 Q70 84 88 86 Q102 88 106 98 Q96 102 86 100 Q74 100 66 98 Z" fill={C.grey} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+      </g>
+      <g transform={`rotate(${brow} 116 98)`}>
+        <path d="M154 98 Q150 84 132 86 Q118 88 114 98 Q124 102 134 100 Q146 100 154 98 Z" fill={C.grey} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+      </g>
+      {closed ? (
+        <g stroke={INK} strokeWidth={SW + 0.5} fill="none" strokeLinecap="round">
+          <path d="M78 110 Q88 102 98 110" /><path d="M122 110 Q132 102 142 110" />
+        </g>
+      ) : mood === 'shout' ? (
+        <g>
+          <circle cx={88} cy={110} r={8} fill="#fff" stroke={INK} strokeWidth={SW} /><circle cx={88} cy={110} r={2.6} fill={INK} />
+          <circle cx={132} cy={110} r={8} fill="#fff" stroke={INK} strokeWidth={SW} /><circle cx={132} cy={110} r={2.6} fill={INK} />
+        </g>
+      ) : (
+        <Blink cy={109}>
+          {[88, 132].map((x) => (
+            <g key={x}>
+              <path d={`M${x - 10} 109 L${x + 10} 107 Q${x + 6} 116 ${x} 116 Q${x - 7} 116 ${x - 10} 109 Z`} fill="#fff" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+              <circle cx={x + (mood === 'think' ? 3 : 1)} cy={mood === 'sad' ? 112 : 111} r={3.4} fill={INK} />
+            </g>
+          ))}
+        </Blink>
+      )}
+      <ellipse cx={110} cy={124} rx={13} ry={12} fill={U_NOSE} stroke={INK} strokeWidth={SW} />
+      <ellipse cx={105} cy={119} rx={3.5} ry={2.5} fill="#fff" opacity={0.55} />
+      {mood === 'shout' ? (
+        <g><ellipse cx={110} cy={152} rx={12} ry={11} fill="#5B1B14" stroke={INK} strokeWidth={SW} /><ellipse cx={110} cy={158} rx={7} ry={4} fill="#E06A5C" /></g>
+      ) : mood === 'cheer' ? (
+        <path d="M96 147 Q110 166 124 147 Z" fill="#5B1B14" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+      ) : mood === 'sad' ? (
+        <path d="M100 156 Q110 148 120 156" stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />
+      ) : mood === 'think' || mood === 'salute' ? (
+        <path d="M102 152 L120 151" stroke={INK} strokeWidth={SW} strokeLinecap="round" />
+      ) : (
+        <path d="M100 150 Q110 158 120 150" stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />
+      )}
+      {/* Walrus moustache */}
+      <path d="M110 132 Q98 127 86 132 Q72 138 62 130 Q58 148 76 152 Q96 154 110 144 Q124 154 144 152 Q162 148 158 130 Q148 138 134 132 Q122 127 110 132 Z"
+        fill={C.grey} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+      <path d="M110 134 L110 143 M90 138 Q84 144 76 145 M130 138 Q136 144 144 145" stroke={C.greyD} strokeWidth={2} fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Ustaad({ mood, holding }: { mood: Mood; holding: boolean }) {
+  const arms = armsFor(mood, holding);
+  const L: Body = { px: 40, py: 138, len: 56, thick: 26, fist: 17, sleeve: C.olive, skin: U_SKIN };
+  const R: Body = { ...L, px: 180 };
+  return (
+    <g strokeLinejoin="round">
+      {/* Boots and trousers */}
+      <path d="M76 250 H104 V272 H58 Q58 258 76 250 Z" fill={C.boot} stroke={INK} strokeWidth={SW} />
+      <path d="M116 250 H144 Q162 258 162 272 H116 Z" fill={C.boot} stroke={INK} strokeWidth={SW} />
+      <path d="M68 210 H152 L148 254 H114 L110 232 L106 254 H72 Z" fill={C.khaki} stroke={INK} strokeWidth={SW} />
+      <path d="M130 222 L128 252" stroke={C.khakiD} strokeWidth={2.5} />
+      {/* Barrel chest */}
+      <path d="M46 120 Q24 126 26 158 L36 198 Q46 216 110 218 Q174 216 184 198 L194 158 Q196 126 174 120 L136 110 H84 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+      <path d="M176 128 Q190 140 186 170 L180 196 Q172 208 150 212 Q176 190 176 128 Z" fill={C.oliveD} />
+      {/* Shirt, tie, lapels */}
+      <path d="M90 110 L110 148 L130 110 Z" fill={C.shirt} stroke={INK} strokeWidth={SW} />
+      <path d="M105 118 H115 L119 146 L110 158 L101 146 Z" fill={C.khaki} stroke={INK} strokeWidth={SW} />
+      <path d="M84 110 L110 150 L98 162 L74 124 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+      <path d="M136 110 L110 150 L122 162 L146 124 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+      {/* Pocket flaps, ribbon bar, buttons */}
+      <path d="M50 160 H84 V168 L67 174 L50 168 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+      <path d="M136 160 H170 V168 L153 174 L136 168 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+      <g stroke={INK} strokeWidth={1.5}>
+        {['#C0272D', '#FFFFFF', '#F2C230', '#24307A', '#FF9933', '#138808'].map((c, i) => <rect key={c} x={137 + i * 5.5} y={148} width={5.5} height={7} fill={c} />)}
+      </g>
+      {[182, 198].map((y) => <circle key={y} cx={110} cy={y} r={4} fill={C.gold} stroke={INK} strokeWidth={2} />)}
+      <rect x={58} y={204} width={104} height={12} rx={3} fill={C.boot} stroke={INK} strokeWidth={SW} />
+      <rect x={100} y={202} width={20} height={16} rx={3} fill="none" stroke={C.gold} strokeWidth={3.5} />
+      {/* Shoulder boards with stars */}
+      <path d="M36 124 L84 112 L86 126 L40 138 Z" fill={C.oliveL} stroke={INK} strokeWidth={SW} />
+      <path d="M184 124 L136 112 L134 126 L180 138 Z" fill={C.oliveL} stroke={INK} strokeWidth={SW} />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <FacetStar cx={50 + i * 12} cy={128 - i * 3} r={5.5} metal={METALS.gold} strokeWidth={1} />
+          <FacetStar cx={170 - i * 12} cy={128 - i * 3} r={5.5} metal={METALS.gold} strokeWidth={1} />
+        </g>
+      ))}
+
+      <Arms b={L} side={-1} pose={arms.L} layer="mid" />
+      <Arms b={R} side={1} pose={arms.R} layer="mid" />
+
+      {/* Head: ears, grey sideburns, jowly face */}
+      <ellipse cx={62} cy={104} rx={8} ry={12} fill={U_SKIN} stroke={INK} strokeWidth={SW} />
+      <ellipse cx={158} cy={104} rx={8} ry={12} fill={U_SKIN} stroke={INK} strokeWidth={SW} />
+      <path d="M64 80 H156 Q164 122 152 144 Q134 162 110 162 Q86 162 68 144 Q56 122 64 80 Z" fill={U_SKIN} stroke={INK} strokeWidth={SW} />
+      <path d="M150 96 Q160 124 148 146 Q140 154 130 158 Q150 136 150 96 Z" fill={U_SKIN_D} opacity={0.6} />
+      <path d="M64 82 L74 82 L72 112 Q66 104 64 82 Z" fill={C.grey} stroke={INK} strokeWidth={SW} />
+      <path d="M156 82 L146 82 L148 112 Q154 104 156 82 Z" fill={C.grey} stroke={INK} strokeWidth={SW} />
+      <UstaadFace mood={mood} />
+      {/* Helmet with a gold star */}
+      <path d="M56 84 Q54 16 110 14 Q166 16 164 84 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+      <path d="M72 40 Q84 24 104 20" stroke={C.oliveL} strokeWidth={6} fill="none" strokeLinecap="round" />
+      <path d="M46 88 Q110 66 174 88 Q178 98 168 98 Q110 80 52 98 Q42 98 46 88 Z" fill={C.oliveD} stroke={INK} strokeWidth={SW} />
+      <FacetStar cx={110} cy={46} r={15} metal={METALS.gold} strokeWidth={1.4} />
+
+      <Arms b={L} side={-1} pose={arms.L} layer="front" />
+      <Arms b={R} side={1} pose={arms.R} layer="front" />
+    </g>
+  );
+}
+
+/* --------------------------- Cadet Chhotu --------------------------- */
+
+const K_SKIN = '#E8B48A';
+
+function ChhotuFace({ mood }: { mood: Mood }) {
+  const closed = mood === 'happy' || mood === 'cheer';
+  const brow = mood === 'sad' ? -10 : mood === 'shout' ? 8 : mood === 'think' ? 4 : 0;
+  return (
+    <g>
+      <g stroke={INK} strokeWidth={SW + 0.5} strokeLinecap="round">
+        <line x1={80} y1={98} x2={98} y2={98} transform={`rotate(${-brow} 98 98)`} />
+        <line x1={122} y1={98} x2={140} y2={98} transform={`rotate(${brow} 122 98)`} />
+      </g>
+      {closed ? (
+        <g stroke={INK} strokeWidth={SW + 0.5} fill="none" strokeLinecap="round">
+          <path d="M80 114 Q90 104 100 114" /><path d="M120 114 Q130 104 140 114" />
+        </g>
+      ) : (
+        <Blink cy={112}>
+          {[90, 130].map((x) => (
+            <g key={x}>
+              <ellipse cx={x} cy={112} rx={10} ry={12} fill="#fff" stroke={INK} strokeWidth={SW} />
+              <circle cx={x + (mood === 'think' ? 3 : 1)} cy={mood === 'sad' ? 116 : mood === 'think' ? 108 : 113} r={mood === 'shout' ? 3.5 : 5.5} fill={INK} />
+              <circle cx={x + 3} cy={109} r={1.8} fill="#fff" />
+            </g>
+          ))}
+        </Blink>
+      )}
+      <path d="M108 120 Q104 130 110 132" stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />
+      <circle cx={74} cy={132} r={7} fill="#F08C7A" opacity={0.45} />
+      <circle cx={146} cy={132} r={7} fill="#F08C7A" opacity={0.45} />
+      <g fill="#B7744C">{[[70, 124], [77, 127], [143, 127], [150, 124]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={1.5} />)}</g>
+      {mood === 'shout' ? (
+        <ellipse cx={110} cy={146} rx={8} ry={9} fill="#5B1B14" stroke={INK} strokeWidth={SW} />
+      ) : mood === 'sad' ? (
+        <path d="M98 148 Q110 140 122 148" stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />
+      ) : mood === 'think' ? (
+        <path d="M102 145 Q110 143 118 147" stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />
+      ) : (
+        <g>
+          <path d="M94 140 Q110 162 126 140 Z" fill="#5B1B14" stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+          <path d="M97 141 H123 L121 145 H99 Z" fill="#fff" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function Chhotu({ mood, holding }: { mood: Mood; holding: boolean }) {
+  const arms = armsFor(mood, holding);
+  const L: Body = { px: 66, py: 160, len: 44, thick: 15, fist: 11, sleeve: C.olive, skin: K_SKIN };
+  const R: Body = { ...L, px: 154 };
+  return (
+    <g strokeLinejoin="round">
+      {/* Big boots on skinny legs */}
+      <path d="M84 254 H106 V274 H66 Q66 260 84 254 Z" fill={C.boot} stroke={INK} strokeWidth={SW} />
+      <path d="M114 254 H136 Q154 260 154 274 H114 Z" fill={C.boot} stroke={INK} strokeWidth={SW} />
+      <path d="M84 212 H136 L134 256 H114 L110 236 L106 256 H86 Z" fill={C.khaki} stroke={INK} strokeWidth={SW} />
+      {/* Narrow torso */}
+      <path d="M74 154 Q60 158 62 178 L68 214 H152 L158 178 Q160 158 146 154 L128 148 H92 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+      <path d="M96 148 L110 172 L124 148 Z" fill={C.shirt} stroke={INK} strokeWidth={SW} />
+      <path d="M76 186 H98 V192 L87 196 L76 192 Z M122 186 H144 V192 L133 196 L122 192 Z" fill={C.olive} stroke={INK} strokeWidth={2.5} />
+      <circle cx={110} cy={196} r={3.2} fill={C.gold} stroke={INK} strokeWidth={1.6} />
+      <rect x={66} y={206} width={88} height={10} rx={3} fill={C.boot} stroke={INK} strokeWidth={SW} />
+      <rect x={102} y={204} width={16} height={14} rx={3} fill="none" stroke={C.gold} strokeWidth={3} />
+      <Arms b={L} side={-1} pose={arms.L} layer="mid" />
+      <Arms b={R} side={1} pose={arms.R} layer="mid" />
+      {/* Head and an oversized helmet */}
+      <ellipse cx={62} cy={112} rx={8} ry={11} fill={K_SKIN} stroke={INK} strokeWidth={SW} />
+      <ellipse cx={158} cy={112} rx={8} ry={11} fill={K_SKIN} stroke={INK} strokeWidth={SW} />
+      <path d="M62 96 Q62 162 110 164 Q158 162 158 96 Z" fill={K_SKIN} stroke={INK} strokeWidth={SW} />
+      <ChhotuFace mood={mood} />
+      <g transform="rotate(-5 110 70)">
+        <path d="M52 92 Q48 22 110 20 Q172 22 168 92 Z" fill={C.olive} stroke={INK} strokeWidth={SW} />
+        <path d="M70 44 Q82 28 102 24" stroke={C.oliveL} strokeWidth={6} fill="none" strokeLinecap="round" />
+        <path d="M40 96 Q110 72 180 96 Q184 106 172 106 Q110 86 48 106 Q36 106 40 96 Z" fill={C.oliveD} stroke={INK} strokeWidth={SW} />
+        <path d="M62 60 q8 -8 16 0 q-8 6 -16 0 Z M130 46 q10 -6 18 2 q-10 6 -18 -2 Z" fill={C.oliveD} />
+      </g>
+      <Arms b={L} side={-1} pose={arms.L} layer="front" />
+      <Arms b={R} side={1} pose={arms.R} layer="front" />
+    </g>
+  );
+}
+
+/**
+ * A guide character. Bobs while idle, hops when cheering, slumps when sad, shakes when shouting.
+ * `holding` swings the viewer's-left fist out to grip a sign or speech panel beside it.
+ */
+export function Character({ who = 'ustaad', mood = 'happy', size = 160, holding = false, className }: { who?: Who; mood?: Mood; size?: number; holding?: boolean; className?: string }) {
   const reduce = useReducedMotion();
   const bob = reduce
     ? {}
     : mood === 'cheer'
-      ? { y: [0, -18, 0], transition: { duration: 0.6, repeat: Infinity, ease: 'easeOut' as const } }
+      ? { y: [0, -16, 0], transition: { duration: 0.55, repeat: Infinity, ease: 'easeOut' as const } }
       : mood === 'sad'
-        ? { y: [4, 6, 4], transition: { duration: 2.4, repeat: Infinity } }
-        : { y: [0, -5, 0], rotate: [0, -1.5, 0, 1.5, 0], transition: { duration: 3, repeat: Infinity, ease: 'easeInOut' as const } };
+        ? { y: [3, 6, 3], transition: { duration: 2.4, repeat: Infinity } }
+        : mood === 'shout'
+          ? { x: [0, -2, 2, 0], transition: { duration: 0.25, repeat: Infinity, repeatDelay: 1.2 } }
+          : { y: [0, -4, 0], transition: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' as const } };
   return (
-    <motion.svg viewBox="0 0 200 240" width={size} height={size * 1.2} className={className} animate={bob} style={{ overflow: 'visible' }} aria-hidden>
-      <ellipse cx={100} cy={238} rx={60} ry={6} fill="#000" opacity={0.25} />
-      {who === 'ustaad' ? <Ustaad mood={mood} /> : <Chhotu mood={mood} />}
+    <motion.svg viewBox="0 0 220 282" width={size} height={(size * 282) / 220} className={className} animate={bob} style={{ overflow: 'visible' }} aria-hidden>
+      <ellipse cx={110} cy={276} rx={66} ry={6} fill="#000" opacity={0.28} />
+      {who === 'ustaad' ? <Ustaad mood={mood} holding={holding} /> : <Chhotu mood={mood} holding={holding} />}
     </motion.svg>
   );
 }
