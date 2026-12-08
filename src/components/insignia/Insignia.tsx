@@ -172,7 +172,7 @@ export function Insignia({ rank, size = 64, dim = false, force }: { rank: RankId
         </g>
       )}
 
-      <text x={50} y={textY} fill={S.mid} stroke={S.edge} strokeWidth={0.3} fontSize={title.length > 3 ? 10.5 : 12} fontWeight="700" letterSpacing={1.6} textAnchor="middle" fontFamily="'Barlow Condensed', sans-serif">
+      <text x={50} y={textY} fill={S.mid} stroke={S.edge} strokeWidth={0.3} fontSize={title.length > 3 ? 10.5 : 12} fontWeight="700" letterSpacing={1.6} textAnchor="middle" fontFamily="'Archivo Variable', sans-serif">
         {title}
       </text>
     </svg>

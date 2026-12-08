@@ -41,14 +41,13 @@ export default function Debrief() {
     <div className="wrap page" style={{ maxWidth: 980 }}>
       {pct >= 0.65 && <Confetti />}
       <motion.div className="panel" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ padding: 28, overflow: 'hidden' }}>
-        <div className="hazard" style={{ position: 'absolute', top: 0, left: 0, right: 0, borderRadius: 0, height: 6 }} />
         <div className="row" style={{ gap: 20, flexWrap: 'wrap', alignItems: 'center' }}>
           <Character who={pct >= 0.4 ? 'chhotu' : 'ustaad'} mood={g.mood} size={140} />
           <div className="grow" style={{ minWidth: 240 }}>
             <div className="eyebrow">Debrief · {t.codename}</div>
             <h1 style={{ fontSize: 40, margin: '6px 0' }}>{t.title}</h1>
             <motion.div initial={{ scale: 0, rotate: -15 }} animate={{ scale: 1, rotate: -3 }} transition={{ delay: 0.6, type: 'spring', stiffness: 300 }}
-              style={{ display: 'inline-block', padding: '6px 16px', border: '3px solid var(--gold)', borderRadius: 10, fontFamily: 'var(--display)', fontSize: 24, color: 'var(--gold)', margin: '6px 0' }}>
+              style={{ display: 'inline-block', padding: '6px 16px', border: '3px solid var(--gold)', borderRadius: 10, fontFamily: 'var(--display)', fontWeight: 800, fontSize: 24, color: 'var(--gold)', margin: '6px 0' }}>
               GRADE: {g.name.toUpperCase()}
             </motion.div>
             <p className="muted" style={{ margin: '8px 0 0' }}>{g.line}</p>
@@ -65,7 +64,7 @@ export default function Debrief() {
             { l: 'Skipped', v: a.skipped, c: 'var(--muted)', sub: '0 marks' },
             { l: 'Time', v: fmtClock(a.secs), c: 'var(--sand)', sub: `+${xp} XP earned` },
           ].map((s, k) => (
-            <motion.div key={s.l} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 + k * 0.1, type: 'spring' }} style={{ background: '#0b0f08', borderRadius: 14, padding: 14, border: '2px solid var(--line)' }}>
+            <motion.div key={s.l} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 + k * 0.1, type: 'spring' }} style={{ background: 'var(--well)', borderRadius: 14, padding: 14, border: '2px solid var(--line)' }}>
               <div className="muted cond" style={{ fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', fontSize: 13 }}>{s.l}</div>
               <div className="big-num" style={{ color: s.c, fontSize: 36 }}>{s.v}</div>
               <div className="muted cond" style={{ fontWeight: 700 }}>{s.sub}</div>
@@ -81,7 +80,7 @@ export default function Debrief() {
             {bySubject.map(({ s, n, right }, k) => (
               <div key={s.id} className="row" style={{ gap: 12 }}>
                 <span style={{ width: 230, fontWeight: 700 }} className="cond">{s.icon} {s.name}</span>
-                <div className="grow" style={{ height: 22, background: '#0b0f08', borderRadius: 8, border: '2px solid var(--line)', overflow: 'hidden' }}>
+                <div className="grow" style={{ height: 22, background: 'var(--well)', borderRadius: 8, border: '2px solid var(--line)', overflow: 'hidden' }}>
                   <motion.div initial={{ width: 0 }} whileInView={{ width: `${(right / n) * 100}%` }} viewport={{ once: true }} transition={{ delay: k * 0.08, duration: 0.8 }} style={{ height: '100%', background: s.color }} />
                 </div>
                 <span className="cond" style={{ width: 50, textAlign: 'right', fontWeight: 800 }}>{right}/{n}</span>
@@ -111,8 +110,8 @@ export default function Debrief() {
                 </div>
                 <div style={{ fontWeight: 600, marginBottom: 6 }}>{q.q}</div>
                 <div style={{ fontSize: 15 }}>
-                  {ans != null && !ok && <div style={{ color: '#ff8a80' }}>✗ Your answer: {q.o[ans]}</div>}
-                  <div style={{ color: '#a5e88a' }}>✓ Correct: {q.o[q.a]}</div>
+                  {ans != null && !ok && <div style={{ color: 'var(--red)' }}>✗ Your answer: {q.o[ans]}</div>}
+                  <div style={{ color: 'var(--green)' }}>✓ Correct: {q.o[q.a]}</div>
                   <div className="muted" style={{ marginTop: 4 }}>{q.e}</div>
                 </div>
               </div>

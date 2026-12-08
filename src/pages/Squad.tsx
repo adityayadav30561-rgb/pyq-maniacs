@@ -61,7 +61,7 @@ export default function Squad() {
               const n = chat.filter((m) => m.channel === c.id).length;
               return (
                 <motion.button key={c.id} onClick={() => setCh(c.id)} whileHover={{ x: 4 }} whileTap={{ scale: 0.97 }}
-                  className="row" style={{ gap: 10, padding: '10px 12px', borderRadius: 12, border: 0, cursor: 'pointer', textAlign: 'left', background: c.id === ch ? '#2b2a14' : 'transparent', color: c.id === ch ? 'var(--gold)' : 'var(--sand)' }}>
+                  className="row" style={{ gap: 10, padding: '10px 12px', borderRadius: 12, border: 0, cursor: 'pointer', textAlign: 'left', background: c.id === ch ? 'var(--hl)' : 'transparent', color: c.id === ch ? 'var(--gold)' : 'var(--sand)' }}>
                   <span style={{ fontSize: 20 }}>{c.emoji}</span>
                   <span className="grow cond" style={{ fontWeight: 700, fontSize: 17 }}># {c.name}</span>
                   <span className="muted cond" style={{ fontSize: 13 }}>{n}</span>
@@ -82,7 +82,7 @@ export default function Squad() {
               {msgs.map((m: ChatMsg) => (
                 <motion.div key={m.id} layout initial={{ opacity: 0, y: 20, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 26 }}
                   className="row" style={{ alignItems: 'flex-start', gap: 10, flexDirection: m.me ? 'row-reverse' : 'row' }}>
-                  <div style={{ fontSize: 26, width: 42, height: 42, flex: 'none', display: 'grid', placeItems: 'center', borderRadius: 12, background: m.system ? '#2b2410' : 'var(--panel)', border: `2px solid ${m.system ? 'var(--gold)' : 'var(--line2)'}` }}>{m.avatar}</div>
+                  <div style={{ fontSize: 26, width: 42, height: 42, flex: 'none', display: 'grid', placeItems: 'center', borderRadius: 12, background: m.system ? 'var(--hl)' : 'var(--panel)', border: `2px solid ${m.system ? 'var(--gold)' : 'var(--line2)'}` }}>{m.avatar}</div>
                   <div style={{ maxWidth: '78%' }}>
                     <div className="row cond" style={{ gap: 8, fontWeight: 700, fontSize: 14, justifyContent: m.me ? 'flex-end' : 'flex-start' }}>
                       <span style={{ color: m.system ? 'var(--gold)' : m.me ? 'var(--gold)' : 'var(--khaki)' }}>{m.from}</span>
@@ -90,7 +90,7 @@ export default function Squad() {
                       <span className="muted">{time(m.at)}</span>
                     </div>
                     <motion.div whileHover={{ scale: 1.01 }} onDoubleClick={() => react(m.id, '🔥')}
-                      style={{ marginTop: 4, padding: '10px 14px', borderRadius: 16, borderTopLeftRadius: m.me ? 16 : 4, borderTopRightRadius: m.me ? 4 : 16, background: m.me ? 'linear-gradient(180deg, #f3cd66, var(--gold))' : '#0b0f08', color: m.me ? '#1d1405' : 'var(--sand)', border: m.me ? 0 : '2px solid var(--line)', lineHeight: 1.45, fontWeight: m.me ? 600 : 400 }}>
+                      style={{ marginTop: 4, padding: '10px 14px', borderRadius: 16, borderTopLeftRadius: m.me ? 16 : 4, borderTopRightRadius: m.me ? 4 : 16, background: m.me ? 'linear-gradient(180deg, #f3cd66, var(--gold))' : 'var(--well)', color: m.me ? '#1d1405' : 'var(--sand)', border: m.me ? 0 : '2px solid var(--line)', lineHeight: 1.45, fontWeight: m.me ? 600 : 400 }}>
                       {m.text}
                     </motion.div>
                     <div className="row" style={{ gap: 4, marginTop: 4, justifyContent: m.me ? 'flex-end' : 'flex-start', flexWrap: 'wrap' }}>
@@ -118,8 +118,8 @@ export default function Squad() {
           </div>
           <form onSubmit={send} className="row" style={{ padding: 12, borderTop: '2px solid var(--line)', gap: 10 }}>
             <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Message #${channel.name}`} maxLength={500}
-              style={{ flex: 1, padding: '13px 16px', borderRadius: 14, border: '2px solid var(--line2)', background: '#0b0f08', color: 'var(--sand)', fontSize: 16, outline: 'none' }} />
-            <motion.button type="submit" className="btn" whileTap={{ scale: 0.9, rotate: -10 }} disabled={!text.trim()}>Send ➤</motion.button>
+              style={{ flex: 1, padding: '13px 16px', borderRadius: 14, border: '2px solid var(--line2)', background: 'var(--well)', color: 'var(--sand)', fontSize: 16, outline: 'none' }} />
+            <motion.button type="submit" className="btn" whileTap={{ scale: 0.9, rotate: -10 }} disabled={!text.trim()}>Send</motion.button>
           </form>
         </div>
 

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } fr
 import { Insignia } from './insignia/Insignia';
 import { Star } from './insignia/svgParts';
 import { Character } from './guide/Characters';
+import { Icon } from './Icon';
 import { useGame } from '../store/game';
 import { fmt, rankById, rankProgress } from '../data/ranks';
 
@@ -33,37 +34,13 @@ export function RankCard({ compact = false }: { compact?: boolean }) {
       </motion.div>
       <div className="grow">
         <div className="eyebrow" style={{ fontSize: 12 }}>{cur.gazetted ? 'Gazetted officer' : 'Current rank'}</div>
-        <div style={{ fontFamily: 'var(--display)', fontSize: compact ? 22 : 'clamp(22px, 5vw, 30px)', margin: '2px 0 8px' }}>{cur.name}</div>
+        <div style={{ fontFamily: 'var(--display)', fontWeight: 800, fontStretch: '112%', fontSize: compact ? 20 : 'clamp(22px, 4vw, 28px)', margin: '2px 0 10px' }}>{cur.name}</div>
         <XpBar pct={pct} />
         <div className="row cond" style={{ justifyContent: 'space-between', marginTop: 6, fontWeight: 700, fontSize: 15 }}>
           <span><CountUp value={xp} /> XP</span>
           <span className="muted">{next ? `${fmt(span - into)} XP to ${next.abbr}` : 'Top of the ladder'}</span>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** Stars drifting in the background of a section. */
-export function FloatingStars({ count = 14, seed = 3 }: { count?: number; seed?: number }) {
-  const reduce = useReducedMotion();
-  const stars = React.useMemo(() => {
-    let s = seed;
-    const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    return Array.from({ length: count }, (_, i) => ({ i, x: r() * 100, y: r() * 100, size: 10 + r() * 22, d: 4 + r() * 6, delay: r() * 4, metal: (['gold', 'silver', 'brass'] as const)[Math.floor(r() * 3)], o: 0.25 + r() * 0.5 }));
-  }, [count, seed]);
-  return (
-    <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-      {stars.map((st) => (
-        <motion.div
-          key={st.i}
-          style={{ position: 'absolute', left: `${st.x}%`, top: `${st.y}%`, opacity: st.o }}
-          animate={reduce ? undefined : { y: [0, -22, 0], rotate: [0, 30, 0], scale: [1, 1.15, 1] }}
-          transition={{ duration: st.d, delay: st.delay, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <Star size={st.size} metal={st.metal} />
-        </motion.div>
-      ))}
     </div>
   );
 }
@@ -106,7 +83,7 @@ export function XpPopups() {
           <motion.div key={e.id}
             initial={{ opacity: 0, y: 30, scale: 0.5 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -40, scale: 0.8 }}
             transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-            className="chip" style={{ borderColor: 'var(--gold)', background: '#2b2410', fontSize: 20, boxShadow: '0 8px 20px rgba(0,0,0,.4)' }}
+            className="chip" style={{ borderColor: 'var(--gold-l)', background: '#fff', fontSize: 17, boxShadow: '0 8px 20px rgba(30,36,22,.15)' }}
           >
             <Star size={22} /> <span style={{ color: 'var(--gold)' }}>+{e.amount} XP</span>
             {e.label && <span className="muted" style={{ fontSize: 15, fontWeight: 600 }}>{e.label}</span>}
@@ -128,15 +105,14 @@ export function PromotionCeremony() {
       {rank && (
         <motion.div key={rank.id} role="dialog" aria-label="Promotion"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', background: 'radial-gradient(circle at 50% 40%, rgba(232,189,76,.3), transparent 60%), rgba(8,10,6,.97)', backdropFilter: 'blur(6px)', padding: 20 }}
+          style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', background: 'var(--olive)', color: 'var(--on-olive)', padding: 20 }}
         >
           <Confetti />
-          <motion.div aria-hidden className="spin-slow" style={{ position: 'absolute', width: 720, height: 720, background: 'repeating-conic-gradient(rgba(232,189,76,.12) 0 10deg, transparent 10deg 20deg)', borderRadius: '50%', maskImage: 'radial-gradient(circle, #000 20%, transparent 70%)' }} />
           <div className="center" style={{ position: 'relative', maxWidth: 560 }}>
-            <motion.div className="eyebrow" initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}>Promotion order</motion.div>
+            <motion.div className="eyebrow" style={{ color: 'var(--gold-l)' }} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}>Promotion order</motion.div>
             <motion.h1 initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 180, damping: 12, delay: 0.3 }}
-              style={{ fontSize: 'clamp(40px, 8vw, 72px)', color: 'var(--gold)', textShadow: '0 6px 0 #5a3f08' }}>
-              PROMOTED!
+              style={{ fontSize: 'clamp(40px, 8vw, 68px)', color: '#fff' }}>
+              Promoted
             </motion.h1>
             <div className="row" style={{ justifyContent: 'center', alignItems: 'flex-end', gap: 10, margin: '18px 0 8px' }}>
               <motion.div initial={{ x: -120, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 1.1, type: 'spring' }}>
@@ -148,13 +124,10 @@ export function PromotionCeremony() {
             </div>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4 }}>
               <h2 style={{ fontSize: 34 }}>{rank.name}</h2>
-              <p className="muted" style={{ fontSize: 18 }}>
-                {callsign || 'Recruit'}, you've earned your {rank.abbr} insignia.<br />
-                <span style={{ color: 'var(--gold)' }}>New perk:</span> {rank.perk}
+              <p style={{ fontSize: 17, opacity: 0.85 }}>
+                {callsign || 'Recruit'}, you've earned your {rank.abbr} insignia. Unlocked: {rank.perk}
               </p>
-              <motion.button className="btn lg" onClick={clear} whileHover={{ scale: 1.05 }} animate={{ scale: [1, 1.05, 1] }} transition={{ repeat: Infinity, duration: 1.4 }}>
-                Jai Hind! 🫡
-              </motion.button>
+              <button className="btn lg gold" onClick={clear}>Jai Hind</button>
             </motion.div>
           </div>
         </motion.div>
@@ -179,11 +152,11 @@ export function PageHead({ eyebrow, title, sub, who = 'ustaad', mood = 'happy', 
   return (
     <div className="row" style={{ alignItems: 'flex-end', gap: 16, marginBottom: 22, flexWrap: 'wrap' }}>
       <motion.div initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} className="hide-sm">
-        <Character who={who} mood={mood} size={92} />
+        <Character who={who} mood={mood} size={76} />
       </motion.div>
       <div className="grow">
         <motion.div className="eyebrow" initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>{eyebrow}</motion.div>
-        <motion.h1 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.05 }} style={{ fontSize: 'clamp(32px, 5vw, 48px)', margin: '4px 0' }}>{title}</motion.h1>
+        <motion.h1 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.05 }} style={{ fontSize: 'clamp(28px, 4.4vw, 40px)', margin: '6px 0 4px' }}>{title}</motion.h1>
         {sub && <motion.p className="muted" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} style={{ margin: 0, fontSize: 17 }}>{sub}</motion.p>}
       </div>
       {right}
@@ -196,8 +169,8 @@ export function Locked({ small }: { small?: boolean }) {
   return (
     <div className="lock">
       <div>
-        <motion.div animate={{ rotate: [0, -12, 12, 0] }} transition={{ repeat: Infinity, repeatDelay: 2, duration: 0.5 }} style={{ fontSize: small ? 26 : 36 }}>🔒</motion.div>
-        <div className="cond" style={{ fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', fontSize: small ? 13 : 15 }}>Enrolled students only</div>
+        <div style={{ color: 'var(--olive)', display: 'flex', justifyContent: 'center', marginBottom: 4 }}><Icon name="lock" size={small ? 22 : 28} /></div>
+        <div className="cond" style={{ fontWeight: 700, fontSize: small ? 13 : 14 }}>Enrolled students only</div>
       </div>
     </div>
   );

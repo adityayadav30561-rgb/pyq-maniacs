@@ -96,7 +96,7 @@ export default function Practice() {
           <h1 style={{ fontSize: 46, margin: '6px 0 16px' }}>{acc >= 0.8 ? 'Outstanding!' : acc >= 0.5 ? 'Well fought!' : 'Back to the drawing board'}</h1>
           <div className="grid g3" style={{ marginBottom: 22 }}>
             {[{ l: 'Correct', v: `${score.right}/${deck.length}` }, { l: 'XP earned', v: `+${score.xp}` }, { l: 'Best combo', v: `${best}🔥` }].map((s, k) => (
-              <motion.div key={s.l} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 + k * 0.12, type: 'spring' }} style={{ background: '#0b0f08', borderRadius: 14, padding: 14, border: '2px solid var(--line)' }}>
+              <motion.div key={s.l} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 + k * 0.12, type: 'spring' }} style={{ background: 'var(--well)', borderRadius: 14, padding: 14, border: '2px solid var(--line)' }}>
                 <div className="big-num" style={{ color: k === 1 ? 'var(--gold)' : 'var(--sand)' }}>{s.v}</div>
                 <div className="muted cond" style={{ fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{s.l}</div>
               </motion.div>
@@ -105,7 +105,7 @@ export default function Practice() {
           <div className="row" style={{ justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
             <button className="btn" onClick={() => setRun((r) => r + 1)}>Drill again</button>
             <Link to="/pyq" className="btn ghost">Arsenal</Link>
-            <Link to="/duel" className="btn red">Duel someone ⚔️</Link>
+            <Link to="/duel" className="btn red">Duel someone</Link>
           </div>
         </motion.div>
       </div>
@@ -127,7 +127,7 @@ export default function Practice() {
               style={{ height: 10, borderRadius: 5, background: k < i ? 'var(--gold)' : k === i ? 'var(--khaki)' : 'var(--line)' }} />
           ))}
         </div>
-        <motion.div key={combo} className="chip" initial={{ scale: 1.6 }} animate={{ scale: 1 }} style={{ borderColor: combo >= 3 ? '#ff9a3c' : 'var(--line)', color: combo >= 3 ? '#ffb46b' : undefined }}>
+        <motion.div key={combo} className="chip" initial={{ scale: 1.6 }} animate={{ scale: 1 }} style={{ borderColor: combo >= 3 ? '#ff9a3c' : 'var(--line)', color: combo >= 3 ? '#C2410C' : undefined }}>
           {combo >= 3 ? '🔥' : '⚡'} {combo} {mult > 1 && <span style={{ color: 'var(--gold)' }}>x{mult}</span>}
         </motion.div>
         <div className="chip hide-sm">⭐ {score.xp}</div>
@@ -135,9 +135,9 @@ export default function Practice() {
 
       <AnimatePresence mode="wait">
         <motion.div key={`${run}-${i}`} initial={{ x: 80, opacity: 0, rotate: 2 }} animate={{ x: 0, opacity: 1, rotate: 0 }} exit={{ x: -80, opacity: 0, rotate: -2 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
-          <div key={shake} className={`panel ${shake && pick != null && !right ? 'shake' : ''}`} style={{ padding: 24, borderTop: `6px solid ${s.color}` }}>
+          <div key={shake} className={`panel ${shake && pick != null && !right ? 'shake' : ''}`} style={{ padding: 24 }}>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-              <span className="tag" style={{ color: s.color, borderColor: `${s.color}88`, background: `${s.color}22` }}>{s.icon} {s.short}</span>
+              <span className="tag">{s.short}</span>
               <span className="tag plain">CAPF {q.year}</span>
               <SampleBadge />
               <span className="muted cond grow" style={{ textAlign: 'right', fontWeight: 700 }}>Q {i + 1} / {deck.length}</span>

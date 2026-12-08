@@ -40,7 +40,7 @@ export default function Ranks() {
           return (
             <Reveal key={r.id} delay={k * 0.02} y={16}>
               <motion.div className="panel row" data-tour={r.id === 'ac' ? 'ac' : undefined} whileHover={{ x: 6 }}
-                style={{ gap: 16, padding: '12px 18px', borderColor: here ? 'var(--gold)' : r.id === 'ac' ? '#6d8248' : 'var(--line)', background: here ? 'linear-gradient(90deg, #3a3214, var(--panel))' : undefined, opacity: got ? 1 : 0.8 }}>
+                style={{ gap: 16, padding: '12px 18px', borderColor: here ? 'var(--olive)' : 'var(--line)', background: here ? 'var(--olive-l)' : undefined, opacity: got ? 1 : 0.8 }}>
                 <span className="big-num" style={{ width: 44, fontSize: 30, color: got ? 'var(--gold)' : 'var(--muted)' }}>{r.n}</span>
                 <motion.div animate={here ? { rotate: [0, -6, 6, 0], scale: [1, 1.1, 1] } : undefined} transition={{ repeat: Infinity, duration: 2 }}>
                   <Insignia rank={r.id} size={here ? 48 : 40} dim={!got} force={force} />
@@ -75,7 +75,7 @@ export default function Ranks() {
                 <b>{a.name}</b>
                 <div className="muted cond" style={{ fontWeight: 700 }}>{fmt(a.xp)} XP</div>
                 <motion.div initial={{ height: 0 }} whileInView={{ height: h }} viewport={{ once: true }} transition={{ type: 'spring', delay: 0.2 + p * 0.1 }}
-                  style={{ marginTop: 8, borderRadius: '14px 14px 0 0', background: ['linear-gradient(180deg,#fce9a6,#a27821)', 'linear-gradient(180deg,#fafbfc,#858e97)', 'linear-gradient(180deg,#edc092,#82502a)'][p], display: 'grid', placeItems: 'start center', paddingTop: 10, fontFamily: 'var(--display)', fontSize: 40, color: '#1d1405' }}>
+                  style={{ marginTop: 8, borderRadius: '14px 14px 0 0', background: ['linear-gradient(180deg,#fce9a6,#a27821)', 'linear-gradient(180deg,#fafbfc,#858e97)', 'linear-gradient(180deg,#edc092,#82502a)'][p], display: 'grid', placeItems: 'start center', paddingTop: 10, fontFamily: 'var(--display)', fontWeight: 800, fontSize: 40, color: '#1d1405' }}>
                   {p + 1}
                 </motion.div>
               </div>
@@ -85,7 +85,7 @@ export default function Ranks() {
       </div>
       <div className="panel" style={{ padding: 10 }}>
         {board.slice(3).map((a, k) => (
-          <div key={a.id} className="row" style={{ padding: '10px 12px', borderRadius: 12, background: a.id === 'me' ? '#2b2a14' : 'transparent', gap: 12 }}>
+          <div key={a.id} className="row" style={{ padding: '10px 12px', borderRadius: 12, background: a.id === 'me' ? 'var(--hl)' : 'transparent', gap: 12 }}>
             <span className="cond muted" style={{ width: 26, fontWeight: 800, fontSize: 18 }}>{k + 4}</span>
             <span style={{ fontSize: 22 }}>{a.avatar}</span>
             <span className="grow" style={{ fontWeight: a.id === 'me' ? 700 : 500 }}>{a.name}</span>

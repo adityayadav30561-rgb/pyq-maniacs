@@ -16,13 +16,13 @@ answered moves you up the CAPF ranks.
 
 ## Look and feel
 
-- **Theme:** "night ops" game HUD. Dark olive base, khaki and brass-gold accents, signal red
-  for danger and wrong answers, the red-and-blue strip from the insignia as a motif.
-  Stencil display type (Black Ops One), Barlow Condensed for numbers and labels.
-- **Motion everywhere:** springy, bouncy buttons with a pressed 3D edge, cards that pop in,
-  floating stars, XP numbers that fly up, confetti and a medal drop on promotion, a radar
-  sweep in matchmaking, a shaking screen on a wrong answer, combo flames on streaks.
-- **Guide characters (original):** *Ustaad*, a moustached drill instructor in a beret, and
+- **Theme:** light and calm. Warm paper background, white tiles, olive-green bands for the
+  key sections, brass only for XP and rewards. No background grids, floating decoration or
+  tickers: every screen should make the next step obvious and keep attention on the questions.
+- **Type:** Archivo (wide, heavy) for headings and labels, Public Sans for reading.
+- **Motion with restraint:** tactile buttons, tiles that lift on hover, XP pop-ups, a shake
+  on a wrong answer, confetti and a medal drop on promotion, a radar sweep in matchmaking.
+- **Guide characters (original):** *Ustaad*, a burly drill instructor with a walrus moustache and a starred helmet, and
   *Cadet Chhotu*, an eager recruit. They greet first-time visitors, walk them through the
   site, cheer correct answers and react to results. Animated SVG: blinking, bobbing,
   waving, saluting. A tour runs on the first visit and can be replayed.

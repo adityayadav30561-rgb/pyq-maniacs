@@ -9,11 +9,11 @@ import { canAccess, useGame } from '../store/game';
 
 type Status = 'unseen' | 'seen' | 'answered' | 'review' | 'review-answered';
 const STATUS_STYLE: Record<Status, { bg: string; fg: string; label: string }> = {
-  unseen: { bg: '#0b0f08', fg: 'var(--muted)', label: 'Not visited' },
-  seen: { bg: '#5a1f1a', fg: '#ffb3ab', label: 'Not answered' },
-  answered: { bg: '#2f6b1c', fg: '#e5ffd8', label: 'Answered' },
-  review: { bg: '#4b3584', fg: '#e3d8ff', label: 'Marked for review' },
-  'review-answered': { bg: '#4b3584', fg: '#e3d8ff', label: 'Answered + marked' },
+  unseen: { bg: 'var(--well)', fg: 'var(--muted)', label: 'Not visited' },
+  seen: { bg: '#F8DDD8', fg: '#8E2418', label: 'Not answered' },
+  answered: { bg: '#3F8A33', fg: '#fff', label: 'Answered' },
+  review: { bg: '#E6DFF7', fg: '#4B3584', label: 'Marked for review' },
+  'review-answered': { bg: '#6A52B8', fg: '#fff', label: 'Answered + marked' },
 };
 
 /** Briefing before the timer starts, with a 3-2-1 countdown. */
@@ -30,7 +30,7 @@ function Briefing({ onStart, title, codename, n, mins }: { onStart: () => void; 
       <AnimatePresence>
         {count != null && count > 0 && (
           <motion.div key={count} initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }}
-            style={{ position: 'fixed', inset: 0, zIndex: 90, display: 'grid', placeItems: 'center', background: 'rgba(8,10,6,.85)', fontFamily: 'var(--display)', fontSize: 180, color: 'var(--gold)', textShadow: '0 10px 0 #5a3f08' }}>
+            style={{ position: 'fixed', inset: 0, zIndex: 90, display: 'grid', placeItems: 'center', background: 'rgba(245,243,236,.92)', fontFamily: 'var(--display)', fontWeight: 800, fontSize: 180, color: 'var(--olive)' }}>
             {count}
           </motion.div>
         )}
@@ -44,14 +44,14 @@ function Briefing({ onStart, title, codename, n, mins }: { onStart: () => void; 
             <ul style={{ lineHeight: 1.9, paddingLeft: 20, margin: 0, fontSize: 17 }}>
               <li><b>{n}</b> questions in <b>{mins} minutes</b>. The clock does not stop.</li>
               <li><b style={{ color: 'var(--green)' }}>+{MARKING.correct}</b> for a right answer, <b style={{ color: 'var(--red)' }}>{MARKING.wrong}</b> for a wrong one, 0 for skipped.</li>
-              <li>Mark doubtful questions <b style={{ color: '#b9a3ff' }}>for review</b> and come back via the palette.</li>
+              <li>Mark doubtful questions <b style={{ color: '#4B3584' }}>for review</b> and come back via the palette.</li>
               <li>The test submits itself when time runs out.</li>
             </ul>
           </div>
         </div>
         <div className="row" style={{ justifyContent: 'flex-end', gap: 12, marginTop: 22 }}>
           <Link to="/tests" className="btn ghost">Abort</Link>
-          <button className="btn lg red" onClick={() => setCount(3)}>Begin operation ›</button>
+          <button className="btn lg red" onClick={() => setCount(3)}>Start test</button>
         </div>
       </div>
     </div>
@@ -126,7 +126,7 @@ export default function Exam() {
           <b style={{ fontSize: 18 }}>{t.title}</b>
         </div>
         <motion.div className="chip" animate={danger ? { scale: [1, 1.12, 1] } : undefined} transition={{ repeat: Infinity, duration: 1 }}
-          style={{ fontSize: 26, padding: '6px 16px', borderColor: danger ? 'var(--red)' : 'var(--gold)', color: danger ? '#ff8a80' : 'var(--gold)' }}>
+          style={{ fontSize: 26, padding: '6px 16px', borderColor: danger ? 'var(--red)' : 'var(--gold)', color: danger ? 'var(--red)' : 'var(--gold)' }}>
           ⏱ {fmtClock(Math.max(0, left))}
         </motion.div>
         <button className="btn sm red" onClick={() => setConfirm(true)}>Submit</button>
@@ -187,18 +187,18 @@ export default function Exam() {
       {/* Submit confirmation */}
       <AnimatePresence>
         {confirm && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', inset: 0, zIndex: 95, background: 'rgba(5,7,4,.8)', display: 'grid', placeItems: 'center', padding: 16 }}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', inset: 0, zIndex: 95, background: 'rgba(30,36,22,.45)', display: 'grid', placeItems: 'center', padding: 16 }}>
             <motion.div className="panel center" initial={{ scale: 0.7, y: 40 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.7 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} style={{ maxWidth: 440, padding: 26 }}>
               <Character who="chhotu" mood={counts.answered === qs.length ? 'cheer' : 'think'} size={110} />
               <h2 style={{ margin: '6px 0 12px' }}>Submit the test?</h2>
               <div className="row" style={{ justifyContent: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
                 <span className="tag green">{counts.answered} answered</span>
                 <span className="tag red">{qs.length - counts.answered} skipped</span>
-                <span className="tag" style={{ color: '#c8b6ff', borderColor: '#4b3584', background: '#4b358433' }}>{counts.review} for review</span>
+                <span className="tag" style={{ color: '#4B3584', background: '#E6DFF7' }}>{counts.review} for review</span>
               </div>
               <div className="row" style={{ justifyContent: 'center', gap: 10 }}>
                 <button className="btn ghost" onClick={() => setConfirm(false)}>Keep going</button>
-                <button className="btn red" onClick={submit}>Submit ›</button>
+                <button className="btn red" onClick={submit}>Submit</button>
               </div>
             </motion.div>
           </motion.div>

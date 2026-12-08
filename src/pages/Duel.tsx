@@ -34,7 +34,7 @@ function Fighter({ name, avatar, xp, force, side, score }: { name: string; avata
         <span style={{ display: 'inline-flex', height: 34, overflow: 'hidden' }}><Insignia rank={rank.id} size={20} force={force} /></span>
         <span className="cond" style={{ fontWeight: 800 }}>{rank.name}</span>
       </div>
-      {score != null && <div className="big-num" style={{ marginTop: 8, color: side === 'l' ? 'var(--gold)' : '#ff8a80' }}>{score}</div>}
+      {score != null && <div className="big-num" style={{ marginTop: 8, color: side === 'l' ? 'var(--gold)' : 'var(--red)' }}>{score}</div>}
     </motion.div>
   );
 }
@@ -42,15 +42,15 @@ function Fighter({ name, avatar, xp, force, side, score }: { name: string; avata
 function Radar() {
   const blips = React.useMemo(() => Array.from({ length: 6 }, (_, i) => ({ i, a: Math.random() * 360, r: 30 + Math.random() * 60, d: Math.random() * 2 })), []);
   return (
-    <div style={{ position: 'relative', width: 280, height: 280, margin: '0 auto', borderRadius: '50%', background: 'radial-gradient(circle, #1d3313 0%, #0b0f08 70%)', border: '3px solid var(--green)', boxShadow: '0 0 40px rgba(108,194,74,.35), inset 0 0 40px rgba(108,194,74,.2)', overflow: 'hidden' }}>
-      {[0.33, 0.66].map((k) => <div key={k} style={{ position: 'absolute', inset: `${k * 50}%`, borderRadius: '50%', border: '1px solid rgba(108,194,74,.4)' }} />)}
-      <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: 'rgba(108,194,74,.3)' }} />
-      <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 1, background: 'rgba(108,194,74,.3)' }} />
+    <div style={{ position: 'relative', width: 280, height: 280, margin: '0 auto', borderRadius: '50%', background: 'var(--olive-l)', border: '2px solid var(--olive)', overflow: 'hidden' }}>
+      {[0.33, 0.66].map((k) => <div key={k} style={{ position: 'absolute', inset: `${k * 50}%`, borderRadius: '50%', border: '1px solid rgba(74,93,43,.3)' }} />)}
+      <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, background: 'rgba(74,93,43,.2)' }} />
+      <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 1, background: 'rgba(74,93,43,.2)' }} />
       <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
-        style={{ position: 'absolute', inset: 0, background: 'conic-gradient(from 0deg, rgba(108,194,74,.6), transparent 70deg)', borderRadius: '50%' }} />
+        style={{ position: 'absolute', inset: 0, background: 'conic-gradient(from 0deg, rgba(74,93,43,.35), transparent 70deg)', borderRadius: '50%' }} />
       {blips.map((b) => (
         <motion.div key={b.i} animate={{ opacity: [0, 1, 0], scale: [0.5, 1.4, 0.5] }} transition={{ repeat: Infinity, duration: 2, delay: b.d }}
-          style={{ position: 'absolute', left: `calc(50% + ${Math.cos((b.a * Math.PI) / 180) * b.r}px)`, top: `calc(50% + ${Math.sin((b.a * Math.PI) / 180) * b.r}px)`, width: 10, height: 10, borderRadius: '50%', background: '#a5e88a', boxShadow: '0 0 10px #a5e88a' }} />
+          style={{ position: 'absolute', left: `calc(50% + ${Math.cos((b.a * Math.PI) / 180) * b.r}px)`, top: `calc(50% + ${Math.sin((b.a * Math.PI) / 180) * b.r}px)`, width: 10, height: 10, borderRadius: '50%', background: 'var(--olive)', boxShadow: '0 0 0 #a5e88a' }} />
       ))}
     </div>
   );
@@ -170,7 +170,7 @@ export default function Duel() {
           <div className="panel" style={{ overflow: 'hidden' }}>
             <div className="row" style={{ alignItems: 'center', gap: 10 }}>
               <Fighter name={callsign} avatar={avatar} xp={xp} force={force} side="l" />
-              <motion.div animate={{ scale: [1, 1.2, 1], rotate: [0, -8, 8, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ fontFamily: 'var(--display)', fontSize: 40, color: 'var(--red)' }}>VS</motion.div>
+              <motion.div animate={{ scale: [1, 1.2, 1], rotate: [0, -8, 8, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: 40, color: 'var(--red)' }}>VS</motion.div>
               <motion.div className="panel center" style={{ flex: 1, borderStyle: 'dashed' }} animate={{ opacity: [0.5, 1, 0.5] }} transition={{ repeat: Infinity, duration: 1.6 }}>
                 <div style={{ fontSize: 56 }}>❓</div><h3>???</h3><div className="muted cond" style={{ fontWeight: 700 }}>Awaiting contact</div>
               </motion.div>
@@ -182,7 +182,7 @@ export default function Duel() {
               ))}
             </div>
             <motion.button data-tour="duel-go" className="btn lg red block" style={{ marginTop: 20 }} onClick={findMatch} whileHover={{ scale: 1.02 }} animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 1.2 }}>
-              ⚔️ Find opponent
+              Find opponent
             </motion.button>
           </div>
           <div className="col" style={{ gap: 18 }}>
@@ -190,7 +190,7 @@ export default function Duel() {
               <div className="eyebrow">Service record</div>
               <div className="grid g3" style={{ marginTop: 10 }}>
                 {[{ l: 'Won', v: duels.win, c: 'var(--green)' }, { l: 'Drawn', v: duels.draw, c: 'var(--gold)' }, { l: 'Lost', v: duels.loss, c: 'var(--red)' }].map((s) => (
-                  <div key={s.l} className="center" style={{ background: '#0b0f08', borderRadius: 14, padding: 12, border: '2px solid var(--line)' }}>
+                  <div key={s.l} className="center" style={{ background: 'var(--well)', borderRadius: 14, padding: 12, border: '2px solid var(--line)' }}>
                     <div className="big-num" style={{ color: s.c }}>{s.v}</div><div className="muted cond" style={{ fontWeight: 700 }}>{s.l.toUpperCase()}</div>
                   </div>
                 ))}
@@ -224,7 +224,7 @@ export default function Duel() {
         <h1 style={{ fontSize: 40, margin: '8px 0 24px' }}>Finding a worthy opponent</h1>
         <Radar />
         <AnimatePresence mode="wait">
-          <motion.p key={statusLine} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="cond" style={{ fontSize: 22, fontWeight: 700, color: '#a5e88a', letterSpacing: '0.08em' }}>
+          <motion.p key={statusLine} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="cond" style={{ fontSize: 22, fontWeight: 700, color: 'var(--green)', letterSpacing: '0.08em' }}>
             {statusLine}
           </motion.p>
         </AnimatePresence>
@@ -240,7 +240,7 @@ export default function Duel() {
         <div className="row" style={{ gap: 12, alignItems: 'center', marginTop: 40 }}>
           <Fighter name={callsign} avatar={avatar} xp={xp} force={force} side="l" />
           <motion.div initial={{ scale: 6, opacity: 0, rotate: -30 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={{ delay: 0.45, type: 'spring', stiffness: 300, damping: 10 }}
-            style={{ fontFamily: 'var(--display)', fontSize: 70, color: 'var(--red)', textShadow: '0 6px 0 #4a0d09' }}>VS</motion.div>
+            style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: 70, color: 'var(--red)' }}>VS</motion.div>
           <Fighter name={opp.name} avatar={opp.avatar} xp={opp.xp} force={opp.force} side="r" />
         </div>
         <motion.p className="center muted cond" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} style={{ fontSize: 20, fontWeight: 700, marginTop: 24 }}>
@@ -258,7 +258,7 @@ export default function Duel() {
         {win && <Confetti />}
         <motion.div className="panel center" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring' }} style={{ padding: 30 }}>
           <motion.h1 initial={{ scale: 3, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 10 }}
-            style={{ fontSize: 'clamp(48px, 9vw, 84px)', color: win ? 'var(--gold)' : result.r === 'draw' ? 'var(--khaki)' : 'var(--red)', textShadow: '0 6px 0 rgba(0,0,0,.5)' }}>
+            style={{ fontSize: 'clamp(48px, 9vw, 84px)', color: win ? 'var(--olive)' : result.r === 'draw' ? 'var(--khaki)' : 'var(--red)' }}>
             {win ? 'VICTORY!' : result.r === 'draw' ? 'STALEMATE' : 'DEFEAT'}
           </motion.h1>
           <div className="row" style={{ justifyContent: 'center', alignItems: 'flex-end', gap: 0, margin: '10px 0' }}>
@@ -267,12 +267,12 @@ export default function Duel() {
           </div>
           <div className="row" style={{ gap: 12, alignItems: 'center' }}>
             <Fighter name={callsign} avatar={avatar} xp={xp} force={force} side="l" score={myScore} />
-            <div style={{ fontFamily: 'var(--display)', fontSize: 30 }}>–</div>
+            <div style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: 30 }}>–</div>
             <Fighter name={opp.name} avatar={opp.avatar} xp={opp.xp} force={opp.force} side="r" score={oppScore} />
           </div>
           <p className="cond" style={{ fontSize: 22, fontWeight: 800, color: 'var(--gold)' }}>+{result.xp} XP</p>
           <div className="row" style={{ justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <button className="btn red" onClick={findMatch}>Rematch ⚔️</button>
+            <button className="btn red" onClick={findMatch}>Rematch</button>
             <button className="btn ghost" onClick={() => setPhase('lobby')}>Arena</button>
             <Link to="/hq" className="btn olive">HQ</Link>
           </div>
@@ -293,7 +293,7 @@ export default function Duel() {
         <div className="row" style={{ justifyContent: 'space-between', fontFamily: 'var(--cond)', fontWeight: 800, fontSize: 20 }}>
           <span>{avatar} {callsign} <span style={{ color: 'var(--gold)' }}>{myScore}</span></span>
           <span className="muted">Round {i + 1}/{qs.length}</span>
-          <span><span style={{ color: '#ff8a80' }}>{oppScore}</span> {opp.name} {opp.avatar}</span>
+          <span><span style={{ color: 'var(--red)' }}>{oppScore}</span> {opp.name} {opp.avatar}</span>
         </div>
         <div style={{ display: 'flex', height: 16, borderRadius: 8, overflow: 'hidden', marginTop: 8, border: '2px solid var(--line2)' }}>
           <motion.div animate={{ width: `${(myScore / total) * 100}%` }} style={{ background: 'linear-gradient(90deg, var(--gold-d), var(--gold))', minWidth: myScore + oppScore ? 0 : '50%' }} />
@@ -306,7 +306,7 @@ export default function Duel() {
           <div className="row" style={{ marginBottom: 14, gap: 14 }}>
             <div style={{ position: 'relative', width: 64, height: 64, flex: 'none' }}>
               <svg viewBox="0 0 36 36" width={64} height={64} style={{ transform: 'rotate(-90deg)' }}>
-                <circle cx={18} cy={18} r={15} fill="#0b0f08" stroke="var(--line)" strokeWidth={4} />
+                <circle cx={18} cy={18} r={15} fill="var(--well)" stroke="var(--line)" strokeWidth={4} />
                 <circle cx={18} cy={18} r={15} fill="none" stroke={left < 5 ? 'var(--red)' : 'var(--gold)'} strokeWidth={4} pathLength={1} strokeDasharray={`${left / SECS} 1`} strokeLinecap="round" />
               </svg>
               <span className="cond" style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 22 }}>{Math.ceil(left)}</span>

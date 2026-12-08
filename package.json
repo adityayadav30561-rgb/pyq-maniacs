@@ -9,9 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource/barlow": "^5.3.1",
-    "@fontsource/barlow-condensed": "^5.3.1",
-    "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
     "framer-motion": "^15.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -44,14 +44,14 @@ function Spotlight({ selector }: { selector?: string }) {
     window.addEventListener('resize', update);
     return () => { clearInterval(t); window.removeEventListener('resize', update); };
   }, [selector]);
-  if (!rect) return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ position: 'fixed', inset: 0, background: 'rgba(5,7,4,.55)', zIndex: 70 }} />;
+  if (!rect) return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ position: 'fixed', inset: 0, background: 'rgba(20,24,14,.35)', zIndex: 70 }} />;
   const pad = 10;
   return (
     <motion.div
       initial={false}
       animate={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
       transition={{ type: 'spring', stiffness: 200, damping: 24 }}
-      style={{ position: 'fixed', zIndex: 70, borderRadius: 22, border: '3px solid var(--gold)', boxShadow: '0 0 0 9999px rgba(5,7,4,.62), 0 0 30px rgba(232,189,76,.6)', pointerEvents: 'none' }}
+      style={{ position: 'fixed', zIndex: 70, borderRadius: 22, border: '3px solid var(--gold-l)', boxShadow: '0 0 0 9999px rgba(20,24,14,.45)', pointerEvents: 'none' }}
     >
       <motion.div animate={{ opacity: [0.2, 0.7, 0.2] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ position: 'absolute', inset: -8, borderRadius: 28, border: '2px solid var(--gold)' }} />
     </motion.div>
@@ -97,10 +97,10 @@ export function GuideTour({ tourKey, steps, delay = 600 }: { tourKey: string; st
               <div style={{ minHeight: 48 }}><Typewriter text={step.text} /></div>
               <div className="row" style={{ marginTop: 12, justifyContent: 'space-between', paddingRight: 14 }}>
                 <div className="row tour-dots" style={{ gap: 5 }}>
-                  {steps.map((_, k) => <span key={k} style={{ width: k === i ? 18 : 7, height: 7, borderRadius: 4, background: k === i ? '#7a4b00' : '#c3b78f', transition: 'width .2s' }} />)}
+                  {steps.map((_, k) => <span key={k} style={{ width: k === i ? 18 : 7, height: 7, borderRadius: 4, background: k === i ? 'var(--olive)' : 'var(--line2)', transition: 'width .2s' }} />)}
                 </div>
                 <div className="row" style={{ gap: 8 }}>
-                  <button className="btn sm ghost" style={{ color: '#1d1405', boxShadow: '0 3px 0 #8f8466, inset 0 0 0 2px #8f8466' }} onClick={close}>Skip</button>
+                  <button className="btn sm ghost" onClick={close}>Skip</button>
                   <button className="btn sm" onClick={() => (i + 1 < steps.length ? setI(i + 1) : close())}>{i + 1 < steps.length ? 'Next ›' : "Let's go!"}</button>
                 </div>
               </div>

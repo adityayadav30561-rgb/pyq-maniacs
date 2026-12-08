@@ -66,12 +66,12 @@ export default function Enlist() {
             <label className="eyebrow" htmlFor="callsign">Call sign</label>
             <input id="callsign" autoFocus value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="e.g. Eagle Eye Aditya"
               onKeyDown={(e) => e.key === 'Enter' && name.trim() && setStep(1)}
-              style={{ width: '100%', marginTop: 8, padding: '16px 18px', fontSize: 22, fontFamily: 'var(--cond)', fontWeight: 700, borderRadius: 14, border: '2px solid var(--line2)', background: '#0b0f08', color: 'var(--sand)', outline: 'none' }} />
+              style={{ width: '100%', marginTop: 8, padding: '16px 18px', fontSize: 22, fontFamily: 'var(--cond)', fontWeight: 700, borderRadius: 14, border: '2px solid var(--line2)', background: 'var(--well)', color: 'var(--sand)', outline: 'none' }} />
             <div className="eyebrow" style={{ marginTop: 20 }}>Pick your emblem</div>
             <div className="row" style={{ flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
               {AVATARS.map((a) => (
                 <motion.button key={a} onClick={() => setAvatar(a)} whileHover={{ scale: 1.15, rotate: 8 }} whileTap={{ scale: 0.9 }}
-                  style={{ width: 56, height: 56, fontSize: 30, borderRadius: 14, cursor: 'pointer', background: a === avatar ? '#2b2a14' : 'var(--panel)', border: `2px solid ${a === avatar ? 'var(--gold)' : 'var(--line2)'}` }}>
+                  style={{ width: 56, height: 56, fontSize: 30, borderRadius: 14, cursor: 'pointer', background: a === avatar ? 'var(--hl)' : 'var(--panel)', border: `2px solid ${a === avatar ? 'var(--gold)' : 'var(--line2)'}` }}>
                   {a}
                 </motion.button>
               ))}

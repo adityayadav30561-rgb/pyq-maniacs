@@ -24,12 +24,12 @@ export default function Pyq() {
     <div className="wrap page">
       <PageHead eyebrow="PYQ Arsenal" title="Previous Year Questions" who="ustaad" mood="happy"
         sub={<>Every question as an MCQ with an explanation. <b style={{ color: 'var(--sand)' }}>{done}/{total}</b> cleared.</>}
-        right={<div className="row" style={{ gap: 10 }}><ReplayGuide tourKey="pyq" /><Link to="/pyq/practice?mix=1" className="btn">🎲 Mixed drill</Link></div>} />
+        right={<div className="row" style={{ gap: 10 }}><ReplayGuide tourKey="pyq" /><Link to="/pyq/practice?mix=1" className="btn">Mixed drill</Link></div>} />
 
-      <div className="row" data-tour="tabs" style={{ gap: 6, padding: 6, background: '#0b0f08', borderRadius: 16, border: '2px solid var(--line)', width: 'fit-content', marginBottom: 20 }}>
+      <div className="row" data-tour="tabs" style={{ gap: 4, padding: 4, background: 'var(--bg2)', borderRadius: 12, width: 'fit-content', marginBottom: 20 }}>
         {(['subject', 'year'] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} style={{ position: 'relative', padding: '10px 20px', border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'var(--cond)', fontWeight: 800, fontSize: 17, letterSpacing: '0.08em', textTransform: 'uppercase', color: tab === t ? '#1d1405' : 'var(--muted)' }}>
-            {tab === t && <motion.span layoutId="pyqtab" style={{ position: 'absolute', inset: 0, background: 'var(--gold)', borderRadius: 11, zIndex: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
+          <button key={t} onClick={() => setTab(t)} style={{ position: 'relative', padding: '8px 18px', border: 0, background: 'transparent', cursor: 'pointer', fontFamily: 'var(--cond)', fontWeight: 600, fontSize: 15, color: tab === t ? 'var(--ink)' : 'var(--muted)' }}>
+            {tab === t && <motion.span layoutId="pyqtab" style={{ position: 'absolute', inset: 0, background: '#fff', borderRadius: 9, zIndex: 0, boxShadow: '0 1px 3px rgba(30,36,22,.12)' }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}
             <span style={{ position: 'relative' }}>By {t}</span>
           </button>
         ))}
@@ -45,21 +45,20 @@ export default function Pyq() {
             return (
               <Reveal key={s.id} delay={i * 0.05}>
                 <Link to={`/pyq/practice?subject=${s.id}`}>
-                  <motion.div className="panel" whileHover="h" whileTap={{ scale: 0.97 }} variants={{ h: { y: -6 } }} style={{ borderLeft: `6px solid ${s.color}`, height: '100%' }}>
-                    <div className="row" style={{ justifyContent: 'space-between' }}>
-                      <motion.span variants={{ h: { scale: 1.3, rotate: -12 } }} style={{ fontSize: 40, display: 'inline-block' }}>{s.icon}</motion.span>
-                      <span className="tag plain">{s.op}</span>
+                  <div className="panel hover" style={{ height: '100%' }}>
+                    <div className="row" style={{ gap: 12 }}>
+                      <span style={{ fontSize: 24, width: 44, height: 44, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'var(--olive-l)', flex: 'none' }}>{s.icon}</span>
+                      <h3 style={{ fontSize: 18 }}>{s.name}</h3>
                     </div>
-                    <h3 style={{ margin: '10px 0 4px' }}>{s.name}</h3>
-                    <div className="muted cond" style={{ fontWeight: 700, marginBottom: 10 }}>
+                    <div className="muted" style={{ fontSize: 14, margin: '12px 0 10px' }}>
                       {qs.length} questions · {free} free{viewAs === 'visitor' && open < qs.length ? ` · ${qs.length - open} locked 🔒` : ''}
                     </div>
-                    <XpBar pct={cleared / qs.length} height={12} />
-                    <div className="row cond" style={{ justifyContent: 'space-between', marginTop: 6, fontWeight: 700, fontSize: 14 }}>
-                      <span>{cleared}/{qs.length} cleared</span>
-                      <span style={{ color: s.color }}>DRILL ›</span>
+                    <XpBar pct={cleared / qs.length} height={8} />
+                    <div className="row cond" style={{ justifyContent: 'space-between', marginTop: 10, fontWeight: 600, fontSize: 14 }}>
+                      <span className="muted">{cleared}/{qs.length} done</span>
+                      <span style={{ color: 'var(--olive)', fontWeight: 700 }}>Practise →</span>
                     </div>
-                  </motion.div>
+                  </div>
                 </Link>
               </Reveal>
             );
@@ -74,11 +73,11 @@ export default function Pyq() {
             return (
               <Reveal key={y} delay={i * 0.03}>
                 <Link to={locked ? '#' : `/pyq/practice?year=${y}`} onClick={(e) => locked && e.preventDefault()}>
-                  <motion.div className="panel center" whileHover={{ y: -6, rotate: i % 2 ? 2 : -2 }} whileTap={{ scale: 0.95 }} style={{ overflow: 'hidden' }}>
+                  <motion.div className="panel center hover" style={{ overflow: 'hidden' }}>
                     {locked && <Locked small />}
                     <div className="eyebrow" style={{ fontSize: 12 }}>CAPF AC</div>
                     <div className="big-num" style={{ fontSize: 48, color: cleared === qs.length ? 'var(--green)' : 'var(--sand)' }}>{y}</div>
-                    <div className="muted cond" style={{ fontWeight: 700 }}>{qs.length} questions · {cleared} cleared</div>
+                    <div className="muted" style={{ fontSize: 14, marginTop: 6 }}>{qs.length} questions · {cleared} done</div>
                   </motion.div>
                 </Link>
               </Reveal>

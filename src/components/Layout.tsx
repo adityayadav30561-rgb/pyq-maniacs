@@ -6,16 +6,17 @@ import { rankForXp, fmt } from '../data/ranks';
 import { Insignia } from './insignia/Insignia';
 import { Star } from './insignia/svgParts';
 import { PromotionCeremony, XpPopups } from './ui';
+import { Icon, type IconName } from './Icon';
 
 const NAV = [
-  { to: '/hq', label: 'HQ', icon: '🏕️' },
-  { to: '/pyq', label: 'PYQs', icon: '🎯' },
-  { to: '/tests', label: 'Tests', icon: '📋' },
-  { to: '/duel', label: 'Duel', icon: '⚔️' },
-  { to: '/squad', label: 'Squad', icon: '💬' },
-  { to: '/ranks', label: 'Ranks', icon: '🎖️' },
-  { to: '/library', label: 'Library', icon: '📚' },
-];
+  { to: '/hq', label: 'HQ', icon: 'home' },
+  { to: '/pyq', label: 'PYQs', icon: 'target' },
+  { to: '/tests', label: 'Tests', icon: 'test' },
+  { to: '/duel', label: 'Duel', icon: 'duel' },
+  { to: '/squad', label: 'Squad', icon: 'chat' },
+  { to: '/ranks', label: 'Ranks', icon: 'medal' },
+  { to: '/library', label: 'Library', icon: 'book' },
+] satisfies { to: string; label: string; icon: IconName }[];
 const TABS = ['/hq', '/pyq', '/tests', '/duel', '/squad'];
 
 function Hud() {
@@ -27,8 +28,8 @@ function Hud() {
     <header className="hud">
       <div className="wrap hud-in">
         <Link to="/" className="logo" aria-label="PYQ Maniacs home">
-          <motion.span whileHover={{ rotate: 180, scale: 1.2 }} transition={{ type: 'spring' }} style={{ display: 'inline-flex' }}><Star size={30} /></motion.span>
-          <span>PYQ <b>MANIACS</b></span>
+          <Star size={26} />
+          <span>PYQ <b>Maniacs</b></span>
         </Link>
         {enlisted && (
           <nav className="nav">
@@ -38,15 +39,14 @@ function Hud() {
         <div className="hud-stats">
           {enlisted ? (
             <>
-              <motion.div className="chip" title="Daily streak" whileHover={{ scale: 1.08 }}>
-                <motion.span animate={streak.count ? { scale: [1, 1.25, 1] } : undefined} transition={{ repeat: Infinity, duration: 1.2 }}>🔥</motion.span>
-                {streak.count}
-              </motion.div>
-              <motion.div className="chip hide-sm" title="Experience points" whileHover={{ scale: 1.08 }}>
-                <Star size={20} /> {fmt(xp)}
-              </motion.div>
+              <div className="chip" title="Daily streak" style={{ color: '#C2410C' }}>
+                <Icon name="flame" size={18} /> <span style={{ color: 'var(--ink)' }}>{streak.count}</span>
+              </div>
+              <div className="chip hide-sm" title="Experience points">
+                <Star size={18} /> {fmt(xp)} XP
+              </div>
               <Link to="/ranks" className="chip" title={rank.name} style={{ padding: '2px 12px 2px 4px' }}>
-                <span style={{ display: 'inline-flex', height: 36, overflow: 'hidden', alignItems: 'flex-start' }}><Insignia rank={rank.id} size={22} /></span>
+                <span style={{ display: 'inline-flex', height: 32, overflow: 'hidden', alignItems: 'flex-start' }}><Insignia rank={rank.id} size={20} /></span>
                 {rank.abbr}
               </Link>
             </>
@@ -65,7 +65,7 @@ function TabBar() {
   return (
     <nav className="tabbar">
       {NAV.filter((n) => TABS.includes(n.to)).map((n) => (
-        <NavLink key={n.to} to={n.to}><span>{n.icon}</span>{n.label}</NavLink>
+        <NavLink key={n.to} to={n.to}><Icon name={n.icon} size={22} />{n.label}</NavLink>
       ))}
     </nav>
   );
@@ -81,8 +81,8 @@ export default function Layout() {
       <motion.main key={loc.pathname} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
         <Outlet />
       </motion.main>
-      <footer className="wrap muted cond" style={{ padding: '30px 0 110px', fontSize: 14, letterSpacing: '0.06em', textAlign: 'center', borderTop: '2px solid var(--line)' }}>
-        PYQ MANIACS · CAPF AC PAPER 1 · DESIGN PREVIEW: SAMPLE QUESTIONS, PROGRESS SAVED IN THIS BROWSER
+      <footer className="wrap muted" style={{ padding: '28px 0 100px', fontSize: 13, textAlign: 'center', borderTop: '1px solid var(--line)' }}>
+        PYQ Maniacs · CAPF AC Paper 1 · Design preview with sample questions
       </footer>
       <TabBar />
       <XpPopups />

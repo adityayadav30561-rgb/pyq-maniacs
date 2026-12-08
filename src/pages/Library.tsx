@@ -3,10 +3,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Character } from '../components/guide/Characters';
 import { Locked, PageHead, Reveal } from '../components/ui';
 import { DOCS, type Doc } from '../data/content';
-import { SUBJECTS, subjectById, type SubjectId } from '../data/subjects';
+import { SUBJECTS, type SubjectId } from '../data/subjects';
 import { canAccess, useGame } from '../store/game';
 
-const KIND_ICON: Record<Doc['kind'], string> = { Notes: '📘', Revision: '⚡', 'PYQ Compilation': '🎯', 'Mind Map': '🧭' };
 
 export default function Library() {
   const viewAs = useGame((s) => s.viewAs);
@@ -24,24 +23,19 @@ export default function Library() {
       <motion.div layout className="grid g4">
         <AnimatePresence mode="popLayout">
           {docs.map((d, k) => {
-            const s = subjectById(d.subject);
             const ok = canAccess(d.access, viewAs);
             return (
               <motion.div key={d.id} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} transition={{ delay: Math.min(k, 12) * 0.02 }}>
-                <motion.button className="panel" onClick={() => ok && setOpen(d)} whileHover={ok ? { y: -6, rotate: -1 } : undefined} whileTap={ok ? { scale: 0.96 } : undefined}
+                <motion.button className={`panel ${ok ? 'hover' : ''}`} onClick={() => ok && setOpen(d)} whileTap={ok ? { scale: 0.98 } : undefined}
                   style={{ width: '100%', textAlign: 'left', cursor: ok ? 'pointer' : 'default', overflow: 'hidden', height: '100%' }}>
                   {!ok && <Locked small />}
-                  {/* A little document with a folded corner */}
-                  <div style={{ position: 'relative', height: 110, borderRadius: 10, background: `linear-gradient(160deg, ${s.color}40, #0b0f08)`, border: `2px solid ${s.color}66`, display: 'grid', placeItems: 'center', marginBottom: 12, clipPath: 'polygon(0 0, 85% 0, 100% 22%, 100% 100%, 0 100%)' }}>
-                    <span style={{ fontSize: 44 }}>{KIND_ICON[d.kind]}</span>
-                    <span className="cond" style={{ position: 'absolute', bottom: 6, left: 10, fontWeight: 800, fontSize: 12, letterSpacing: '0.12em', color: s.color }}>{s.short} · PDF</span>
-                  </div>
+                  <div style={{ width: 40, height: 48, borderRadius: 6, background: 'var(--olive-l)', color: 'var(--olive-d)', display: 'grid', placeItems: 'end center', paddingBottom: 6, marginBottom: 14, fontFamily: 'var(--cond)', fontWeight: 700, fontSize: 10, clipPath: 'polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%)' }}>PDF</div>
                   <div className="row" style={{ gap: 6, marginBottom: 6 }}>
                     <span className="tag plain" style={{ fontSize: 11 }}>{d.kind}</span>
                     {d.access === 'free' && <span className="tag green" style={{ fontSize: 11 }}>Free</span>}
                   </div>
                   <b style={{ display: 'block', lineHeight: 1.3 }}>{d.title}</b>
-                  <div className="muted cond" style={{ fontWeight: 700, marginTop: 4 }}>{d.pages} page{d.pages > 1 ? 's' : ''}</div>
+                  <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>{d.pages} page{d.pages > 1 ? 's' : ''}</div>
                 </motion.button>
               </motion.div>
             );
@@ -52,7 +46,7 @@ export default function Library() {
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}
-            style={{ position: 'fixed', inset: 0, zIndex: 95, background: 'rgba(5,7,4,.8)', display: 'grid', placeItems: 'center', padding: 16 }}>
+            style={{ position: 'fixed', inset: 0, zIndex: 95, background: 'rgba(30,36,22,.45)', display: 'grid', placeItems: 'center', padding: 16 }}>
             <motion.div className="panel center" onClick={(e) => e.stopPropagation()} initial={{ y: 60, scale: 0.8 }} animate={{ y: 0, scale: 1 }} exit={{ y: 60, scale: 0.8 }} transition={{ type: 'spring', stiffness: 300, damping: 22 }} style={{ maxWidth: 460, padding: 26 }}>
               <Character who="chhotu" mood="happy" size={110} />
               <div className="eyebrow" style={{ marginTop: 6 }}>{open.kind}</div>
