@@ -1,3 +1,4 @@
+import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Character } from '../components/guide/Characters';
@@ -34,6 +35,7 @@ function DemoControls() {
   const setViewAs = useGame((s) => s.setViewAs);
   const reset = useGame((s) => s.reset);
   const xp = useGame((s) => s.xp);
+  const [armed, setArmed] = React.useState(false);
   const nr = nextRank(rankForXp(xp));
   return (
     <div className="panel" style={{ borderStyle: 'dashed' }}>
@@ -45,7 +47,9 @@ function DemoControls() {
           <button className="btn sm ghost" onClick={() => setViewAs(viewAs === 'enrolled' ? 'visitor' : 'enrolled')}>
             Viewing as: {viewAs === 'enrolled' ? 'Enrolled student' : 'Visitor'}
           </button>
-          <button className="btn sm red" onClick={() => { if (confirm('Reset all demo progress?')) reset(); }}>Reset</button>
+          <button className="btn sm red" onClick={() => { if (armed) { reset(); setArmed(false); } else { setArmed(true); setTimeout(() => setArmed(false), 3000); } }}>
+            {armed ? 'Tap again to reset' : 'Reset'}
+          </button>
         </div>
       </div>
     </div>
