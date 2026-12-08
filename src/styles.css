@@ -224,3 +224,6 @@ p { line-height: 1.55; }
 @media (max-width: 900px) { .hero-art { height: 420px; zoom: 0.7; margin: -10px auto -30px; width: 560px; max-width: 140%; } }
 @media (max-width: 600px) { .logo { font-size: 18px; } .hud-in { gap: 10px; } }
 @media (max-width: 900px) { .hero-art { width: 100%; max-width: none; zoom: 0.62; margin: -10px 0 -30px; } }
+
+/* On phones the tour panel is narrow: drop the step dots so Skip and Next fit. */
+@media (max-width: 600px) { .tour-dots { display: none !important; } }

@@ -31,22 +31,54 @@ function armsFor(mood: Mood, holding: boolean): { L: ArmPose; R: ArmPose } {
 
 type Body = { px: number; py: number; len: number; thick: number; fist: number; sleeve: string; skin: string };
 
-/** A thick outlined limb: ink stroke underneath, colour stroke on top. */
-function Limb({ d, w, color }: { d: string; w: number; color: string }) {
+/**
+ * A cartoon fist pointing down local +y from (0,0), with a thumb wrapped over the
+ * inner side (`inner` = -1 or 1 along local x) and knuckle creases.
+ */
+function Hand({ r, skin, inner }: { r: number; skin: string; inner: number }) {
   return (
-    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} stroke={INK} strokeWidth={w + SW * 2} />
-      <path d={d} stroke={color} strokeWidth={w} />
+    <g>
+      <path d={`M${-r * 0.8} ${-r * 0.1} Q${-r * 1.05} ${r * 0.9} ${-r * 0.3} ${r * 1.25} Q${r * 0.2} ${r * 1.45} ${r * 0.75} ${r * 1.1} Q${r * 1.1} ${r * 0.6} ${r * 0.8} ${-r * 0.1} Z`}
+        fill={skin} stroke={INK} strokeWidth={SW} />
+      <path d={`M${-r * 0.35} ${r * 0.85} q${r * 0.12} ${r * 0.28} ${r * 0.02} ${r * 0.5} M${r * 0.15} ${r * 0.9} q${r * 0.12} ${r * 0.28} ${r * 0.02} ${r * 0.5}`}
+        stroke={INK} strokeWidth={SW * 0.65} fill="none" strokeLinecap="round" />
+      <ellipse cx={inner * r * 0.62} cy={r * 0.48} rx={r * 0.34} ry={r * 0.52} transform={`rotate(${inner * -18} ${inner * r * 0.62} ${r * 0.48})`}
+        fill={skin} stroke={INK} strokeWidth={SW * 0.85} />
     </g>
   );
 }
 
-/** A big cartoon fist with knuckle creases. */
-function Fist({ cx, cy, r, skin }: { cx: number; cy: number; r: number; skin: string }) {
+/** A rolled sleeve cuff across the wrist, centred on (0,0), local x across the arm. */
+function Cuff({ w, h, color }: { w: number; h: number; color: string }) {
+  return <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.45} fill={color} stroke={INK} strokeWidth={SW} />;
+}
+
+/**
+ * One arm, drawn hanging straight down from the shoulder at (0,0) in local space:
+ * a single tapered sleeve that bulges a touch at the elbow, a fabric fold, a cuff and a fist.
+ * The top has no outline so it melts into the jacket instead of looking bolted on.
+ */
+function ArmShape({ b, side }: { b: Body; side: -1 | 1 }) {
+  const { len: L, thick: t, fist, sleeve, skin } = b;
+  const o = side; // outward along local x
+  const bend = o * t * 0.12;
+  const w0 = t * 0.56, we = t * 0.5, ww = t * 0.36;
+  const cap = t * 0.3; // where the rounded shoulder cap meets the straight sides
+  // Rounded shoulder cap, so no square corner pokes out above the jacket.
+  const fill = `M${-w0} ${cap} Q${-w0} ${-t * 0.4} 0 ${-t * 0.45} Q${w0} ${-t * 0.4} ${w0} ${cap} C${w0} ${L * 0.38} ${we + bend} ${L * 0.62} ${ww} ${L} L${-ww} ${L} C${-we + bend} ${L * 0.62} ${-w0} ${L * 0.38} ${-w0} ${cap} Z`;
+  const edgeStart = (x: number) => `M${x} ${t * 0.3} C${x} ${L * 0.38} `;
   return (
     <g>
-      <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.9} fill={skin} stroke={INK} strokeWidth={SW} />
-      <path d={`M${cx - r * 0.55} ${cy - r * 0.15} q${r * 0.25} ${r * 0.25} ${r * 0.5} 0 M${cx - r * 0.05} ${cy - r * 0.15} q${r * 0.25} ${r * 0.25} ${r * 0.5} 0`} stroke={INK} strokeWidth={SW * 0.7} fill="none" strokeLinecap="round" />
+      <g transform={`translate(0 ${L + fist * 0.05})`}><Hand r={fist} skin={skin} inner={-o} /></g>
+      <path d={fill} fill={sleeve} />
+      {/* Shade down the inner side for some roundness */}
+      <path d={`${edgeStart(-o * w0 * 0.62)}${-o * we * 0.62 + bend} ${L * 0.62} ${-o * ww * 0.6} ${L}`} stroke={C.oliveD} strokeWidth={t * 0.26} fill="none" strokeLinecap="round" opacity={0.8} />
+      {/* Outlines only down the two sides */}
+      <path d={`M${o * w0 * 0.2} ${-t * 0.44} Q${o * w0} ${-t * 0.4} ${o * w0} ${cap} C${o * w0} ${L * 0.38} ${o * we + bend} ${L * 0.62} ${o * ww} ${L}`} stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />
+      <path d={`${edgeStart(-o * w0)}${-o * we + bend} ${L * 0.62} ${-o * ww} ${L}`} stroke={INK} strokeWidth={SW} fill="none" strokeLinecap="round" />
+      {/* Elbow fold */}
+      <path d={`M${-o * t * 0.38 + bend} ${L * 0.5} q${o * t * 0.2} ${t * 0.1} ${o * t * 0.34} ${-t * 0.05}`} stroke={INK} strokeWidth={SW * 0.7} fill="none" strokeLinecap="round" />
+      <g transform={`translate(0 ${L - t * 0.08})`}><Cuff w={ww * 2 + t * 0.2} h={t * 0.34} color={C.oliveD} /></g>
     </g>
   );
 }
@@ -57,7 +89,7 @@ function Fist({ cx, cy, r, skin }: { cx: number; cy: number; r: number; skin: st
  */
 function SwingArm({ b, side, pose }: { b: Body; side: -1 | 1; pose: ArmPose }) {
   const reduce = useReducedMotion();
-  const { px, py, len, thick, fist, sleeve, skin } = b;
+  const { px, py } = b;
   // Degrees, clockwise. A hanging arm points down; `out` swings the hand away from the body.
   const out = -side;
   const base = pose === 'down' ? out * 6 : pose === 'droop' ? -out * 3 : pose === 'up' ? out * 135 : pose === 'wave' ? out * 125 : 82;
@@ -68,33 +100,46 @@ function SwingArm({ b, side, pose }: { b: Body; side: -1 | 1; pose: ArmPose }) {
         <animateTransform attributeName="transform" type="rotate" dur={pose === 'wave' ? '0.6s' : '0.45s'} repeatCount="indefinite"
           values={`${swing[0]} ${px} ${py};${swing[1]} ${px} ${py};${swing[0]} ${px} ${py}`} />
       )}
-      <Limb d={`M${px} ${py} L${px} ${py + len}`} w={thick} color={sleeve} />
-      <path d={`M${px - thick / 2} ${py + len - 2} h${thick}`} stroke={INK} strokeWidth={SW * 0.8} />
-      <Fist cx={px} cy={py + len + fist * 0.75} r={fist} skin={skin} />
+      <g transform={`translate(${px} ${py})`}><ArmShape b={b} side={side} /></g>
     </g>
   );
 }
 
-/** Bent arms for the salute and the fist-on-chin "thinking" pose (viewer's right arm). */
+const deg = (dx: number, dy: number) => (Math.atan2(dy, dx) * 180) / Math.PI;
+
+/**
+ * Bent arms for the salute and the fist-on-chin "thinking" pose (viewer's right arm).
+ * The upper arm and forearm share one ink-under-colour stroke, tapering into the forearm,
+ * so the elbow is a continuous bend rather than two tubes joined.
+ */
 function BentArm({ b, pose }: { b: Body; pose: 'salute' | 'chin' }) {
-  const { px, py, len, thick, fist, sleeve, skin } = b;
+  const { px, py, len, thick: t, fist, sleeve, skin } = b;
   const k = len / 58;
-  if (pose === 'salute') {
-    const ex = px + 24 * k, ey = py - 26 * k;
-    const hx = px - 30 * k, hy = py - 62 * k;
-    return (
-      <g>
-        <Limb d={`M${px} ${py} L${ex} ${ey} L${hx} ${hy}`} w={thick} color={sleeve} />
-        <rect x={hx - fist * 1.5} y={hy - fist * 0.55} width={fist * 2.2} height={fist * 1.1} rx={fist * 0.5} fill={skin} stroke={INK} strokeWidth={SW} transform={`rotate(-28 ${hx} ${hy})`} />
-      </g>
-    );
-  }
-  const ex = px - 4 * k, ey = py + 50 * k;
-  const hx = px - 44 * k, hy = py + 12 * k;
+  const salute = pose === 'salute';
+  const ex = salute ? px + 24 * k : px - 2 * k, ey = salute ? py - 26 * k : py + 50 * k;
+  const hx = salute ? px - 26 * k : px - 40 * k, hy = salute ? py - 58 * k : py + 14 * k;
+  const upper = `M${px} ${py} Q${(px + ex) / 2 + 6 * k} ${(py + ey) / 2} ${ex} ${ey}`;
+  const fore = `M${ex} ${ey} L${hx} ${hy}`;
+  const a = deg(hx - ex, hy - ey) - 90; // local +y along the forearm
   return (
     <g>
-      <Limb d={`M${px} ${py} L${ex} ${ey} L${hx} ${hy}`} w={thick} color={sleeve} />
-      <Fist cx={hx - 2} cy={hy - fist * 0.3} r={fist * 0.9} skin={skin} />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={upper} stroke={INK} strokeWidth={t + SW * 2} />
+        <path d={fore} stroke={INK} strokeWidth={t * 0.8 + SW * 2} />
+        <path d={upper} stroke={sleeve} strokeWidth={t} />
+        <path d={fore} stroke={sleeve} strokeWidth={t * 0.8} />
+      </g>
+      {/* Elbow crease */}
+      <path d={`M${ex - 6 * k} ${ey + (salute ? 6 : -8) * k} q${4 * k} ${(salute ? -3 : 3) * k} ${8 * k} 0`} stroke={INK} strokeWidth={SW * 0.7} fill="none" strokeLinecap="round" />
+      <g transform={`translate(${hx} ${hy}) rotate(${a})`}>
+        {salute ? (
+          // Flat hand at the brow, fingers together
+          <path d={`M${-fist * 0.6} ${-fist * 0.1} L${-fist * 0.7} ${fist * 1.6} Q${0} ${fist * 2.1} ${fist * 0.7} ${fist * 1.6} L${fist * 0.6} ${-fist * 0.1} Z`} fill={skin} stroke={INK} strokeWidth={SW} />
+        ) : (
+          <Hand r={fist * 0.9} skin={skin} inner={1} />
+        )}
+        <Cuff w={t * 0.95} h={t * 0.34} color={C.oliveD} />
+      </g>
     </g>
   );
 }
